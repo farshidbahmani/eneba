@@ -13,7 +13,7 @@ PHP **8.4** (FPM) is used for `backend`, `admin`, and `backend-worker` (see `doc
 | Service | URL |
 | --- | --- |
 | Storefront (Vite via Nginx) | http://localhost |
-| Admin | http://localhost:8080 |
+| Admin | http://localhost/admin/ |
 | Mailpit UI | http://localhost:8025 (enable port mapping in `compose.override.yaml` if needed) |
 | RabbitMQ management | internal only by default |
 

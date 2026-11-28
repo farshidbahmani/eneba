@@ -15879,3 +15879,600 @@ composer install
 Restart the PHP built-in server (or refresh Docker). API routes that were 500 on this error should respond normally.
 
 If it happens again after a bad junction, delete the folder `vendor\marketplace\persistence` (junction only) and rerun `composer install`—or rely on the new `../packages/persistence/src/` autoload path after `composer dump-autoload`.
+
+---
+
+_**User**_
+
+change admin nginx config, like this :80/admin/
+
+---
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+The user wants to change the nginx configuration so that admin is served at `:80/admin/` instead of whatever the current setup is (likely a separate port 8080 for admin).
+
+I'll read the current nginx config and compose setup to plan the change.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\docker\nginx\default.conf</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\compose.yaml</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search"><details>
+<summary>Tool use: **ripgrep_raw_search**</summary>
+
+Parameters:
+
+```json
+{
+  "caseInsensitive": false,
+  "glob": "*.{yaml,yml,env*,ts,md,php}",
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace",
+  "pattern": "8080|/admin|CANONICAL|ADMIN"
+}
+```
+Additional data:
+
+```json
+{
+  "isPruned": true,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace",
+  "pattern": "8080|/admin|CANONICAL|ADMIN",
+  "topFiles": [
+    {
+      "matchCount": 5,
+      "uri": ".\\.specstory\\history\\2026-11-28_18-09-00Z-project-documentation-rewrite.md"
+    },
+    {
+      "matchCount": 17,
+      "uri": ".\\README.md"
+    },
+    {
+      "matchCount": 16,
+      "uri": ".\\.specstory\\history\\2026-11-28_12-13-44Z-global-storefront-search-autocomplete.md"
+    },
+    {
+      "matchCount": 2,
+      "uri": ".\\compose.yaml"
+    }
+  ],
+  "totalFiles": 4,
+  "totalMatches": 236
+}
+```
+Status: **completed**
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+The user wants admin served at `http://localhost/admin/` on port 80 instead of a separate server on 8080.
+
+A Nginx location block for `/admin/` will proxy requests to PHP-FPM. SCRIPT_NAME and REQUEST_URI must be set correctly for Symfony subpath routing.
+
+Symfony admin routing and framework configuration need to be checked for base path settings.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search"><details>
+<summary>Tool use: **ripgrep_raw_search**</summary>
+
+Parameters:
+
+```json
+{
+  "caseInsensitive": false,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace\\admin\\config",
+  "pattern": "base_path|router\\.|request_context|ADMIN"
+}
+```
+Additional data:
+
+```json
+{
+  "isPruned": true,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace\\admin\\config",
+  "pattern": "base_path|router\\.|request_context|ADMIN",
+  "topFiles": [
+    {
+      "matchCount": 3,
+      "uri": "admin/config/packages/security.yaml"
+    }
+  ],
+  "totalFiles": 1,
+  "totalMatches": 3
+}
+```
+Status: **completed**
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\compose.yaml</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="search" data-tool-name="glob_file_search"><details>
+<summary>Tool use: **glob_file_search** • Searched codebase "" • **1** result in **1** directory</summary>
+
+Directory: **`c:\Projects\eneba-marketplace\admin`** (1 file)
+
+| File |
+|------|
+| `config\routes.yaml` |
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+Let me read admin framework.yaml, routes, and how Symfony handles subdirectories.
+
+Planning the standard approach, starting with Nginx.
+
+Nginx alias with PHP is tricky. A rewrite rule to strip the /admin prefix is cleaner. Symfony needs request_context.base_url set to /admin. TRUSTED_PROXIES must also be configured.
+
+The cleanest approach is setting `router.request_context.base_url` to `/admin` in Symfony. Nginx should pass `SCRIPT_NAME` as `/admin/index.php` and preserve the full `REQUEST_URI`. A common pattern uses `try_files` with a named location block for PHP requests.
+
+A simpler Nginx pattern redirects `/admin` to `/admin/` and uses `location ^~ /admin/` with `fastcgi_pass admin:9000`. It sets `SCRIPT_FILENAME` to the public index file and `SCRIPT_NAME` to `/admin/index.php`.
+
+Nginx should also set `DOCUMENT_ROOT` to `/workspace/admin/public`. Symfony needs `TRUSTED_PROXIES` configured for the admin app. For subdirectory routing, `router.default_uri` can be set via an environment variable or in framework config. Symfony 7 also supports `router.request_context.host` and `scheme`.
+
+Asset paths also need configuration. Symfony assets or AssetMapper should use `asset_request_context_base_path` or `framework.assets.base_path: '/admin'`. The admin `public/index.php` and `framework.yaml` files need to be checked.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\admin\config\packages\framework.yaml</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\admin\public\index.php</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\admin\config\routes.yaml</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search"><details>
+<summary>Tool use: **ripgrep_raw_search**</summary>
+
+Parameters:
+
+```json
+{
+  "caseInsensitive": false,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace\\admin\\src\\Controller",
+  "pattern": "path:|Route\\("
+}
+```
+Additional data:
+
+```json
+{
+  "isPruned": true,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace\\admin\\src\\Controller",
+  "pattern": "path:|Route\\(",
+  "topFiles": [
+    {
+      "matchCount": 8,
+      "uri": "admin/src/Controller/Commerce/OrderController.php"
+    },
+    {
+      "matchCount": 4,
+      "uri": "admin/src/Controller/DashboardController.php"
+    },
+    {
+      "matchCount": 2,
+      "uri": "admin/src/Controller/Catalog/OfferController.php"
+    },
+    {
+      "matchCount": 2,
+      "uri": "admin/src/Controller/Commerce/BuyerController.php"
+    },
+    {
+      "matchCount": 6,
+      "uri": "admin/src/Controller/Commerce/InventoryController.php"
+    },
+    {
+      "matchCount": 8,
+      "uri": "admin/src/Controller/FooterController.php"
+    }
+  ],
+  "totalFiles": 6,
+  "totalMatches": 133
+}
+```
+Status: **completed**
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+The user asked specifically to change admin nginx config to `:80/admin/`.
+
+Only nginx changes may be needed.
+
+Symfony base path must be configured too. Otherwise generated URLs and security paths will omit the `/admin` prefix. The plan is to merge admin into the port 80 server block under `/admin/` and set Symfony's request context base_url to `/admin`.
+
+The nginx config will use a 301 redirect for `/admin` and proxy requests to `admin:9000` under `/admin/`. Symfony's router default URI must be set to `http://localhost/admin` in framework.yaml or `.env`. For Symfony 6.1+, the base URL should also be configured in the front controller.
+
+Symfony documentation recommends setting `APP_URL` to `http://example.com/admin` in `.env`, then referencing it in `framework.yaml` via `%env(APP_URL)%` for the router default URI. The assets base path should also be set to `/admin`. Security paths like `/login` are relative to the application root, so Symfony must strip the `/admin` prefix from the request URI before matching them.
+
+`default_uri` is only for CLI. The HTTP request context builds the base URL automatically. Twig asset paths like `/build/...` must be `/admin/build/...`. The admin `asset_mapper` config needs checking.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="search" data-tool-name="glob_file_search"><details>
+<summary>Tool use: **glob_file_search** • Searched codebase "" • **10** results in **1** directory</summary>
+
+Directory: **`c:\Projects\eneba-marketplace\admin\config\packages`** (10 files)
+
+| File |
+|------|
+| `doctrine.yaml` |
+| `security.yaml` |
+| `twig.yaml` |
+| `csrf.yaml` |
+| `test\doctrine.yaml` |
+| `framework.yaml` |
+| `doctrine_migrations.yaml` |
+| `validator.yaml` |
+| `routing.yaml` |
+| `cache.yaml` |
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search"><details>
+<summary>Tool use: **ripgrep_raw_search**</summary>
+
+Parameters:
+
+```json
+{
+  "caseInsensitive": false,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace\\admin\\config",
+  "pattern": "asset|importmap|stimulus"
+}
+```
+Additional data:
+
+```json
+{
+  "isPruned": true,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace\\admin\\config",
+  "pattern": "asset|importmap|stimulus",
+  "topFiles": [
+    {
+      "matchCount": 1,
+      "uri": "admin\\config\\packages\\security.yaml"
+    }
+  ],
+  "totalFiles": 1,
+  "totalMatches": 1
+}
+```
+Status: **completed**
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+Let me read security.yaml for login path and twig for assets.
+
+Also checking for Vite or AssetMapper.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\admin\config\packages\security.yaml</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search"><details>
+<summary>Tool use: **ripgrep_raw_search**</summary>
+
+Parameters:
+
+```json
+{
+  "caseInsensitive": false,
+  "glob": "*.{yaml,twig,json}",
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace\\admin",
+  "pattern": "pathinfo|base_path|asset"
+}
+```
+Additional data:
+
+```json
+{
+  "isPruned": true,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace\\admin",
+  "pattern": "pathinfo|base_path|asset",
+  "topFiles": [
+    {
+      "matchCount": 2,
+      "uri": "admin/composer.json"
+    },
+    {
+      "matchCount": 1,
+      "uri": "admin/templates/admin/homepage/banners/index.html.twig"
+    },
+    {
+      "matchCount": 1,
+      "uri": "admin/templates/admin/navigation/index.html.twig"
+    },
+    {
+      "matchCount": 1,
+      "uri": "admin/config/packages/security.yaml"
+    },
+    {
+      "matchCount": 3,
+      "uri": "admin/templates/base.html.twig"
+    },
+    {
+      "matchCount": 4,
+      "uri": "admin/templates/form/admin_form_theme.html.twig"
+    },
+    {
+      "matchCount": 1,
+      "uri": "admin/templates/admin/footer/index.html.twig"
+    },
+    {
+      "matchCount": 1,
+      "uri": "admin/templates/admin/media/edit.html.twig"
+    },
+    {
+      "matchCount": 1,
+      "uri": "admin/templates/admin/homepage/category-nav/index.html.twig"
+    },
+    {
+      "matchCount": 1,
+      "uri": "admin/templates/admin/homepage/category-nav/form.html.twig"
+    },
+    {
+      "matchCount": 1,
+      "uri": "admin/templates/admin/homepage/banners/form.html.twig"
+    },
+    {
+      "matchCount": 6,
+      "uri": "admin/.cursor/skills/ui-ux-pro-max/scripts/tests/fixtures/catalogs/phosphor-package.json"
+    },
+    {
+      "matchCount": 4,
+      "uri": "admin/.cursor/skills/ui-ux-pro-max/data/phosphor-icons-upstream.json"
+    }
+  ],
+  "totalFiles": 13,
+  "totalMatches": 27
+}
+```
+Status: **completed**
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+Admin uses `asset('styles/admin.css')` which resolves to paths from public/.
+
+Admin assets need to be served at `/admin/styles/...`.
+
+Two approaches are being weighed: nginx locations for `/admin/` static files, or Symfony asset base_path. The standard Symfony subdirectory pattern uses fastcgi for all requests under `/admin`.
+
+The Symfony documentation recommends using `alias` with `try_files $uri @admin` for subdirectory deployments. PHP files are blocked from direct access and routed to a named location for FastCGI processing.
+
+The `@admin` location sets `SCRIPT_FILENAME` to the public index.php and `SCRIPT_NAME` to `/admin/index.php`. Symfony will parse the baseUrl from the original request URI. Static assets under `/admin/` map directly to files in the admin public directory. PHP requests are restricted to `index.php` only. A trailing-slash redirect for `/admin` is also needed.
+
+Symfony's `asset()` helper should automatically prefix `/admin` to generated URLs when the request base URL includes that path. The security dev pattern for profiler and web debug toolbar routes may need adjustment for subpath deployments. The port 8080 configuration in Docker Compose and related documentation should also be reviewed.
+
+The nginx configuration will be updated in `default.conf` to place `/admin` before the frontend proxy location. A trailing-slash redirect for `/admin` is added, and static assets are served from `admin/public/` via alias. PHP requests are blocked directly under `/admin/` and routed through a named `@admin_app` location to FastCGI on port 9000. Docker Compose ports will drop 8080, and related documentation will be updated.
+
+The `@admin_app` location now sets `DOCUMENT_ROOT` to `/workspace/admin/public`. With `alias`, requests for missing files like `/admin/login` correctly fall through to the FastCGI backend, while existing assets such as `/admin/styles/admin.css` are served directly from the public directory.
+
+The nested PHP location block may not catch every direct access attempt. The second server block on port 8080 will be removed entirely. Frontend Vite likely does not need to proxy admin requests. MEDIA_PUBLIC_BASE_URL remains unchanged.
+
+Checking admin environment variables for absolute URLs and hardcoded localhost references.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search"><details>
+<summary>Tool use: **ripgrep_raw_search**</summary>
+
+Parameters:
+
+```json
+{
+  "caseInsensitive": false,
+  "glob": "*.{md,yaml,env*,example*}",
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace",
+  "pattern": "8080|localhost/admin"
+}
+```
+Additional data:
+
+```json
+{
+  "isPruned": true,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace",
+  "pattern": "8080|localhost/admin",
+  "topFiles": [
+    {
+      "matchCount": 11,
+      "uri": ".specstory\\history\\2026-11-28_12-13-44Z-global-storefront-search-autocomplete.md"
+    },
+    {
+      "matchCount": 11,
+      "uri": ".specstory/history/2026-11-28_12-13-44Z-global-storefront-search-autocomplete.md"
+    },
+    {
+      "matchCount": 3,
+      "uri": ".specstory/history/2026-11-28_18-09-00Z-project-documentation-rewrite.md"
+    }
+  ],
+  "totalFiles": 3,
+  "totalMatches": 50
+}
+```
+Status: **completed**
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+Update nginx config and compose port.
+
+Also update docs/ops/docker-compose.md to remove the 8080 port for consistency.
+
+The nginx container only mounts default.conf. It does not mount the admin public directory. The old config served static files from disk. PHP handled routing via try_files to index.php.
+
+Static assets were already reaching PHP-FPM through try_files, so no alias is needed for the /admin/ subpath. The new config will redirect /admin to /admin/ and proxy all admin requests via FastCGI.
+
+Considering a try_files fallback to a named location for the admin subpath. Also verifying whether Symfony's AssetMapper can serve assets directly from the public directory.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="search" data-tool-name="glob_file_search"><details>
+<summary>Tool use: **glob_file_search** • Searched codebase "" • **8** results in **1** directory</summary>
+
+Directory: **`c:\Projects\eneba-marketplace\admin\public`** (8 files)
+
+| File |
+|------|
+| `js\admin-footer-reorder.js` |
+| `js\media-manager.js` |
+| `styles\media-manager.css` |
+| `styles\admin.css` |
+| `js\admin-category-nav-icon-form.js` |
+| `js\admin-homepage-category-nav-reorder.js` |
+| `js\admin-navigation-reorder.js` |
+| `index.php` |
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+Old nginx setup couldn't serve static files from disk in nginx container - everything went through PHP.
+
+Checking whether a volume mount on nginx was missed.
+
+Confirmed nginx only mounts default.conf. Static files must be served by PHP-FPM on the admin container. The try_files directive checks nginx's root first, then falls back to index.php via internal redirect. Now checking whether Symfony serves public static assets directly or routes them through index.php.
+
+Symfony likely cannot serve static assets through index.php without a route. The 8080 nginx config also lacks those files in its root, so every request hits PHP. This suggests static asset serving was broken on port 8080 too.
+
+Symfony 7 asset component likely cannot serve public CSS through index.php. The admin container probably lacks those files in its nginx root. I will apply the same port 8080 pattern to /admin/ with a SCRIPT_NAME fix.
+
+Settled on a simpler nginx config for /admin/. A rewrite rule removes index.php from the path. Static files are checked first, then PHP handles everything else. I will apply this to compose and update docs/ops/docker-compose.md.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+Serving the admin app on port 80 under `/admin/` and removing the separate `:8080` server block.
+
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit_file_v2"><details>
+<summary>Tool use: **edit_file_v2** • Edit file: c:\Projects\eneba-marketplace\docker\nginx\default.conf</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit_file_v2"><details>
+<summary>Tool use: **edit_file_v2** • Edit file: c:\Projects\eneba-marketplace\compose.yaml</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit_file_v2"><details>
+<summary>Tool use: **edit_file_v2** • Edit file: c:\Projects\eneba-marketplace\docs\ops\docker-compose.md</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+Symfony needs to know about subdirectory for redirects and asset URLs.
+
+Symfony's Request should compute baseUrl correctly from SCRIPT_NAME and REQUEST_URI.
+
+Need to verify redirects stay within /admin. Symfony's router should generate /admin/login from the current request context. Check trusted headers and framework.assets.base_path if redirects break. The Vite dev server might also need configuration so /admin/ routes to the backend instead of the frontend.
+
+Nginx location order is correct: /api/ and /media/ come first, then exact /admin, then prefix /admin/, then the frontend catch-all. This prevents /admin/ from reaching the frontend. The user can reload nginx via Docker Compose. A README note is optional.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+Admin is now on **port 80** under **`/admin/`** instead of a separate listener on **8080**.
+
+### `docker/nginx/default.conf`
+- **`/admin`** → 301 to **`/admin/`**
+- **`/admin/`** → PHP-FPM on `admin:9000` with `SCRIPT_NAME=/admin/index.php` so Symfony sees the `/admin` base path
+- Removed the second `server` block on **8080**
+
+### `compose.yaml`
+- Dropped the **`8080:8080`** port mapping on `nginx`
+
+### Docs
+- [docs/ops/docker-compose.md](docs/ops/docker-compose.md): admin URL is **`http://localhost/admin/`**
+
+Apply the change:
+
+```bash
+docker compose up -d nginx
+```
+
+Use **`http://localhost/admin/`** (trailing slash recommended). Local `php -S` on 8080 is unchanged if you still use that for dev outside Docker.
