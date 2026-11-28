@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit collection {{ collection.slug }} — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Edit collection</h1>
+    <p class="admin-page-lead">ID <code>{{ collection.id.toRfc4122 }}</code></p>
+
+    {{ form_start(form, { attr: { class: 'admin-form' } }) }}
+        {{ form_row(form.slug) }}
+        {{ form_row(form.ruleType) }}
+        <button type="submit" class="admin-btn admin-btn--primary">Save collection</button>
+        <a class="admin-btn" href="{{ path('admin_catalog_collections_index') }}">Back</a>
+    {{ form_end(form) }}
+
+    {% if collection.ruleType == constant('Marketplace\\Persistence\\Entity\\Storefront\\ProductCollection::RULE_MANUAL') %}
+        <section class="admin-card" style="margin-top:1.5rem;">
+            <h2 class="admin-form__legend">Manual curation</h2>
+            <form method="post" action="{{ path('admin_catalog_collections_items', { id: collection.id }) }}" class="admin-form admin-form--inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('collection_item' ~ collection.id.toRfc4122) }}">
+                <label for="product_id">Add product</label>
+                <select name="product_id" id="product_id" required>
+                    <option value="">— Select —</option>
+                    {% for product in products %}
+                        <option value="{{ product.id.toRfc4122 }}">{{ product.title }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="admin-btn admin-btn--small admin-btn--primary">Add</button>
+            </form>
+
+            {% if collection.items is empty %}
+                <p class="admin-text-muted">No products in this collection.</p>
+            {% else %}
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Sort</th>
+                            <th scope="col">Product</th>
+                            <th scope="col"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in collection.items %}
+                            <tr>
+                                <td>{{ item.sortOrder }}</td>
+                                <td>{{ item.product.title }}</td>
+                                <td>
+                                    <form method="post" action="{{ path('admin_catalog_collections_items_delete', { id: collection.id, item: item.id }) }}" class="admin-inline-form" onsubmit="return confirm('Remove from collection?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete_item' ~ item.id.toRfc4122) }}">
+                                        <button type="submit" class="admin-btn admin-btn--danger admin-btn--small">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+    {% else %}
+        <p class="admin-page-lead">This collection is populated automatically (rule <code>{{ collection.ruleType }}</code>). Edit products or deals flags instead.</p>
+    {% endif %}
+{% endblock %}

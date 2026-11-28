@@ -1,0 +1,49 @@
+<div id="admin-media-modal" class="admin-media-modal" hidden aria-hidden="true" role="dialog" aria-labelledby="admin-media-modal-title" aria-modal="true">
+    <div class="admin-media-modal__backdrop" data-media-modal-close></div>
+    <div class="admin-media-modal__panel" role="document">
+        <header class="admin-media-modal__header">
+            <h2 id="admin-media-modal-title" class="admin-media-modal__title">Media library</h2>
+            <button type="button" class="admin-media-modal__close" data-media-modal-close aria-label="Close">&times;</button>
+        </header>
+        <div class="admin-media-modal__toolbar">
+            <input type="search" class="admin-field__control" placeholder="Search by name…" data-media-filter-q aria-label="Search">
+            <select class="admin-field__control" data-media-filter-type aria-label="File type">
+                <option value="">All types</option>
+                <option value="image">Images</option>
+                <option value="video">Video</option>
+                <option value="audio">Audio</option>
+                <option value="document">Documents</option>
+            </select>
+            <input type="date" class="admin-field__control" data-media-filter-from aria-label="From date">
+            <input type="date" class="admin-field__control" data-media-filter-to aria-label="To date">
+            <label class="admin-media-modal__upload admin-btn admin-btn--primary admin-btn--submit">
+                Upload to R2
+                <input type="file" hidden data-media-upload-input multiple>
+            </label>
+        </div>
+        <div class="admin-media-modal__main">
+            <div class="admin-media-modal__grid-wrap">
+                <div class="admin-media-modal__body">
+                    <div class="admin-media-grid" data-media-grid></div>
+                </div>
+                <p class="admin-text-muted admin-media-modal__empty" data-media-empty hidden>No files match your filters.</p>
+                <nav class="admin-media-pagination" data-media-pagination hidden></nav>
+            </div>
+            <aside class="admin-media-modal__detail" data-media-detail hidden>
+                <h3 class="admin-media-modal__detail-title">File details</h3>
+                <div data-media-detail-content></div>
+            </aside>
+        </div>
+        <footer class="admin-media-modal__footer" data-media-modal-footer-picker>
+            <div class="admin-media-modal__selection" data-media-selection-label>Select one or more files</div>
+            <div class="admin-media-modal__footer-actions">
+                <button type="button" class="admin-btn admin-btn--secondary" data-media-modal-close>Cancel</button>
+                <button type="button" class="admin-btn admin-btn--primary" data-media-modal-confirm disabled>Confirm selection</button>
+            </div>
+        </footer>
+        <footer class="admin-media-modal__footer admin-media-modal__footer--browse" data-media-modal-footer-browse hidden>
+            <p class="admin-field__help">Click a file to view details, rename, or delete. Stored on Cloudflare R2.</p>
+            <button type="button" class="admin-btn admin-btn--primary" data-media-modal-close>Close</button>
+        </footer>
+    </div>
+</div>

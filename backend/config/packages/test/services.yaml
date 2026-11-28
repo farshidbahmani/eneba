@@ -1,0 +1,6 @@
+services:
+    App\Payment\Application\StripeWebhookIngestionService:
+        public: true
+
+    App\Payment\Application\StripeWebhookProcessor:
+        public: true

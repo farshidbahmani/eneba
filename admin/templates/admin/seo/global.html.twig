@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Global SEO — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Global SEO</h1>
+    <p class="admin-page-lead">Defaults for meta tags, social cards, and crawlers across the storefront.</p>
+
+    {{ form_start(form, { attr: { class: 'admin-form admin-form-card admin-form--wide' } }) }}
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Meta defaults</h2>
+            {{ form_row(form.defaultMetaTitle) }}
+            {{ form_row(form.defaultMetaDescription) }}
+            {{ form_row(form.defaultKeywords) }}
+        </section>
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Open Graph</h2>
+            {{ form_row(form.ogTitle) }}
+            {{ form_row(form.ogDescription) }}
+            {{ form_row(form.ogImage) }}
+        </section>
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Twitter / X</h2>
+            {{ form_row(form.twitterCard) }}
+            {{ form_row(form.twitterTitle) }}
+            {{ form_row(form.twitterDescription) }}
+        </section>
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Technical</h2>
+            {{ form_row(form.canonicalBaseUrl) }}
+            {{ form_row(form.robotsDirective) }}
+        </section>
+        {% include 'admin/_form_actions.html.twig' with { submit_label: 'Save SEO settings' } %}
+    {{ form_end(form) }}
+{% endblock %}

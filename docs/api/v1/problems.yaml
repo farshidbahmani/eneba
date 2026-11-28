@@ -1,0 +1,57 @@
+# Normative Problem `type` registry (relative paths). ADR-0181 (PR-4), ADR-0086.
+# Context modules MUST $ref these entries for error responses; extend here when ADRs add types.
+
+problemTypes:
+  discoveryInvalidQuery:
+    relativeType: /problems/discovery/invalid-query
+    status: 422
+    title: Invalid discovery search query
+    sourceAdr: ADR-0139
+
+  discoveryInvalidFilter:
+    relativeType: /problems/discovery/invalid-filter
+    status: 422
+    title: Invalid product listing filter or sort
+    sourceAdr: ADR-0139
+
+  paginationInvalidQuery:
+    relativeType: /problems/pagination/invalid-query
+    status: 422
+    title: Invalid pagination parameters
+    sourceAdr: ADR-0139
+
+  validationInvalidUuid:
+    relativeType: /problems/validation/invalid-uuid
+    status: 422
+    title: Malformed UUID
+    sourceAdr: ADR-0153
+
+  notFound:
+    relativeType: /problems/not-found
+    status: 404
+    title: Resource not found
+    sourceAdr: ADR-0172
+
+  orderReviewDrift:
+    relativeType: /problems/order/review-drift
+    status: 409
+    title: Checkout review no longer matches cart
+    sourceAdr: ADR-0165
+
+  orderReviewConsumed:
+    relativeType: /problems/order/review-consumed
+    status: 409
+    title: Checkout review already used
+    sourceAdr: ADR-0165
+
+  securityCsrfInvalid:
+    relativeType: /problems/security/csrf-invalid
+    status: 403
+    title: CSRF validation failed
+    sourceAdr: ADR-0043
+
+  identityAuthFailed:
+    relativeType: /problems/identity/auth-failed
+    status: 401
+    title: Authentication failed
+    sourceAdr: ADR-0039

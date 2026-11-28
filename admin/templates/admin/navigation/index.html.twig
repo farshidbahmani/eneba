@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Header navigation — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Header navigation</h1>
+    <p class="admin-page-lead">Drag items to reorder. Changes appear on the storefront after the cache refreshes.</p>
+    <p>
+        <a class="admin-btn admin-btn--primary" href="{{ path('admin_navigation_new') }}">Add top-level item</a>
+    </p>
+
+    <section class="admin-card">
+        {% if tree is empty %}
+            <p class="admin-text-muted">No menu items yet. Use <strong>Add item</strong> to create navigation entries.</p>
+        {% else %}
+            <ul id="admin-navigation-tree"
+                class="admin-nav-tree__list admin-nav-tree__list--root"
+                data-reorder-url="{{ path('admin_navigation_reorder') }}"
+                data-csrf="{{ csrf_token('navigation_reorder') }}"
+                data-parent-id="">
+                {% for node in tree %}
+                    {% include 'admin/navigation/_tree_item.html.twig' with { node: node } only %}
+                {% endfor %}
+            </ul>
+            <p id="admin-navigation-reorder-status" class="admin-text-muted" role="status" hidden></p>
+        {% endif %}
+    </section>
+{% endblock %}
+
+{% block body_class %} admin-body--navigation{% endblock %}
+
+{% block scripts %}
+    {% if tree is not empty %}
+        <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js" crossorigin="anonymous"></script>
+        <script src="{{ asset('js/admin-navigation-reorder.js') }}"></script>
+    {% endif %}
+{% endblock %}

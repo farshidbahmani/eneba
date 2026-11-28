@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Media library — Cloudflare R2{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Media library</h1>
+    <p class="admin-page-lead">Upload, browse, and manage files stored in Cloudflare R2. Metadata lives in the database; binaries are on your CDN.</p>
+
+    <div class="admin-media-page" data-media-manager-page
+         data-api-list="{{ path('admin_media_api_list') }}"
+         data-api-upload="{{ path('admin_media_api_upload') }}"
+         data-max-upload="{{ max_upload_bytes }}">
+        <section class="admin-card admin-media-page__toolbar">
+            <div class="admin-media-modal__toolbar">
+                <input type="search" class="admin-field__control" placeholder="Search by name…" data-media-filter-q aria-label="Search">
+                <select class="admin-field__control" data-media-filter-type aria-label="File type">
+                    <option value="">All types</option>
+                    <option value="image">Images</option>
+                    <option value="video">Video</option>
+                    <option value="audio">Audio</option>
+                    <option value="document">Documents</option>
+                </select>
+                <input type="date" class="admin-field__control" data-media-filter-from aria-label="From date">
+                <input type="date" class="admin-field__control" data-media-filter-to aria-label="To date">
+                <label class="admin-media-modal__upload admin-btn admin-btn--primary admin-btn--submit">
+                    Upload to R2
+                    <input type="file" hidden data-media-upload-input multiple>
+                </label>
+            </div>
+            <p class="admin-field__help">Images, video, audio, PDF, and other common formats. Max {{ (max_upload_bytes / 1048576)|round(1) }} MB per file.</p>
+        </section>
+
+        <div class="admin-media-page__layout">
+            <section class="admin-card admin-media-page__grid-wrap">
+                <div class="admin-media-grid" data-media-grid></div>
+                <p class="admin-text-muted" data-media-empty hidden>No files match your filters.</p>
+                <nav class="admin-media-pagination" data-media-pagination hidden></nav>
+            </section>
+            <aside class="admin-card admin-media-detail" data-media-detail-panel hidden>
+                <h2 class="admin-card__title">File details</h2>
+                <div data-media-detail-content></div>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

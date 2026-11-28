@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Order {{ order.id }} — Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Order {{ order.id }}</h1>
+    <p class="admin-page-lead">
+        Buyer {{ order.buyer.email }} · placed {{ order.placedAt|date('c') }}
+    </p>
+
+    <p>
+        {% if can_cancel %}
+            <form method="post" action="{{ path('admin_commerce_orders_cancel', { id: order.id }) }}" class="admin-inline-form" onsubmit="return confirm('Cancel this order and release any reserved keys?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ order.id.toRfc4122) }}">
+                <button type="submit" class="admin-btn">Cancel order</button>
+            </form>
+        {% endif %}
+        {% if can_remove %}
+            <form method="post" action="{{ path('admin_commerce_orders_delete', { id: order.id }) }}" class="admin-inline-form" onsubmit="return confirm('Permanently remove this order? Allocated keys are returned to available stock.');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ order.id.toRfc4122) }}">
+                <button type="submit" class="admin-btn admin-btn--danger">Remove order</button>
+            </form>
+        {% endif %}
+        <a href="{{ path('admin_commerce_orders_index') }}">Back to list</a>
+    </p>
+
+    <dl class="admin-dl">
+        <div><dt>Status</dt><dd><code>{{ order.status }}</code></dd></div>
+        <div><dt>Payment</dt><dd><code>{{ order.paymentStatus }}</code></dd></div>
+        <div><dt>Fulfillment</dt><dd><code>{{ order.fulfillmentStatus }}</code></dd></div>
+        <div><dt>Total</dt><dd>{{ (order.totalCents / 100)|number_format(2) }} EUR</dd></div>
+        {% if order.reservationExpiresAt %}
+            <div><dt>Reservation expires</dt><dd>{{ order.reservationExpiresAt|date('c') }}</dd></div>
+        {% endif %}
+        {% if order.stripeCheckoutSessionId %}
+            <div><dt>Stripe Checkout</dt><dd><code>{{ order.stripeCheckoutSessionId }}</code></dd></div>
+        {% endif %}
+        {% if order.stripePaymentIntentId %}
+            <div><dt>Stripe PI</dt><dd><code>{{ order.stripePaymentIntentId }}</code></dd></div>
+        {% endif %}
+    </dl>
+
+    <section class="admin-card">
+        <h2 class="admin-card__title">Line items</h2>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col">Seller</th>
+                    <th scope="col">Qty</th>
+                    <th scope="col">Unit</th>
+                    <th scope="col">Line total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in order.lines %}
+                    <tr>
+                        <td>{{ line.productTitle }}</td>
+                        <td>{{ line.sellerName }}</td>
+                        <td>{{ line.quantity }}</td>
+                        <td>{{ (line.unitPriceCents / 100)|number_format(2) }}</td>
+                        <td>{{ (line.lineTotalCents / 100)|number_format(2) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

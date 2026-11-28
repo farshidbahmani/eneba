@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cloudflare R2 — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Cloudflare R2</h1>
+    <p class="admin-page-lead">Object storage credentials (admin only). Values are stored encrypted in the <code>setting</code> table and are never sent to the public storefront API.</p>
+    {% if hasStoredCredentials %}
+        <p class="admin-page-lead">Access key and secret are already saved. Leave those fields empty unless you want to replace them.</p>
+    {% endif %}
+
+    {{ form_start(form, { attr: { class: 'admin-form admin-form-card' } }) }}
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Bucket</h2>
+            {{ form_row(form.account_id) }}
+            {{ form_row(form.bucket_name) }}
+            {{ form_row(form.endpoint) }}
+            {{ form_row(form.public_url) }}
+        </section>
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">API credentials</h2>
+            {{ form_row(form.access_key_id) }}
+            {{ form_row(form.secret_access_key) }}
+        </section>
+        {% include 'admin/_form_actions.html.twig' with { submit_label: 'Save R2 settings' } %}
+    {{ form_end(form) }}
+{% endblock %}

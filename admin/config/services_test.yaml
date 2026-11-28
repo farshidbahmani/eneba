@@ -1,0 +1,2 @@
+services:
+    App\Service\Media\MediaStorageInterface: '@App\Service\Media\LocalMediaStorage'

@@ -1,0 +1,87 @@
+{
+  "description": "Example payloads for HomepageSection.content (ADR-0200). Parent section includes id, type, title, sortOrder.",
+  "variants": {
+    "banner": {
+      "type": "banner",
+      "title": null,
+      "sortOrder": 0,
+      "content": {
+        "banners": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "sortOrder": 0,
+            "collapsedImageUrl": "https://media.example.test/banners/winter-sale-collapsed.webp",
+            "expandedImageUrl": "https://media.example.test/banners/winter-sale.webp",
+            "href": "/products?genre=action",
+            "headline": "Winter sale"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "sortOrder": 1,
+            "collapsedImageUrl": "https://media.example.test/banners/new-releases-collapsed.webp",
+            "expandedImageUrl": "https://media.example.test/banners/new-releases.webp",
+            "href": "/products?genre=rpg",
+            "headline": "New releases"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "sortOrder": 2,
+            "collapsedImageUrl": "https://media.example.test/banners/strategy-collapsed.webp",
+            "expandedImageUrl": "https://media.example.test/banners/strategy.webp",
+            "href": "/products?genre=strategy",
+            "headline": "Strategy"
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "sortOrder": 3,
+            "collapsedImageUrl": "https://media.example.test/banners/deals-collapsed.webp",
+            "expandedImageUrl": "https://media.example.test/banners/deals.webp",
+            "href": "/products",
+            "headline": "Browse catalog"
+          }
+        ]
+      }
+    },
+    "product_rail": {
+      "type": "product_rail",
+      "title": "Best sellers",
+      "sortOrder": 10,
+      "content": {
+        "collectionSlug": "best-sellers",
+        "items": [
+          {
+            "productId": "11111111-1111-4111-8111-111111111111",
+            "title": "Example Game One",
+            "thumbnailUrl": "https://media.example.test/covers/example-one-thumb.webp",
+            "listingPriceCents": 1999,
+            "platform": "pc",
+            "region": "global",
+            "isDeal": false
+          },
+          {
+            "productId": "22222222-2222-4222-8222-222222222222",
+            "title": "Example Game Two",
+            "thumbnailUrl": "https://media.example.test/covers/example-two-thumb.webp",
+            "listingPriceCents": 2499,
+            "platform": "ps5",
+            "region": "eu",
+            "isDeal": true,
+            "referencePriceCents": 3999
+          }
+        ]
+      }
+    },
+    "category_shortcuts": {
+      "type": "category_shortcuts",
+      "title": "Browse by genre",
+      "sortOrder": 20,
+      "content": {
+        "items": [
+          { "genre": "action", "label": "Action" },
+          { "genre": "rpg", "label": "RPG" },
+          { "genre": "strategy", "label": "Strategy" }
+        ]
+      }
+    }
+  }
+}

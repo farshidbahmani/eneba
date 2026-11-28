@@ -1,0 +1,125 @@
+.store-listing {
+  padding: var(--space-5) 0 var(--space-8);
+}
+
+.store-listing__header {
+  margin-bottom: var(--space-5);
+}
+
+.store-listing__title {
+  margin: 0 0 var(--space-2);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.store-listing__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.store-listing__layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 240px) 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .store-listing__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .store-filters {
+    position: static;
+  }
+}
+
+.store-filters {
+  position: sticky;
+  top: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+}
+
+.store-filters__title {
+  margin: 0 0 var(--space-3);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.store-filters__group {
+  border: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+}
+
+.store-filters__group legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.store-filters__check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  margin-bottom: 0.35rem;
+  text-transform: capitalize;
+}
+
+.store-filters__select {
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: inherit;
+}
+
+.store-filters__field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.store-filters__field input {
+  flex: 1;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: inherit;
+}
+
+.store-listing__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-4);
+}
+
+.store-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.store-pagination button {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-elevated);
+  color: inherit;
+  cursor: pointer;
+}
+
+.store-pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

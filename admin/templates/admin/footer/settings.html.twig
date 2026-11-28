@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">{{ title }}</h1>
+    <p class="admin-page-lead"><a href="{{ path('admin_footer_index') }}">← Back to footer</a></p>
+    {{ form_start(form, { attr: { class: 'admin-form admin-form-card' } }) }}
+        {{ form_row(form.logo) }}
+        {{ form_row(form.copyrightText) }}
+        {% include 'admin/_form_actions.html.twig' with { submit_label: 'Save branding' } %}
+    {{ form_end(form) }}
+{% endblock %}

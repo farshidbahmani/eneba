@@ -1,0 +1,33 @@
+:root {
+  color-scheme: dark;
+
+  --color-bg: #4618ac;
+  --color-bg-elevated: #161a22;
+  --color-bg-hover: #1e2430;
+  --color-border: #2a3140;
+  --color-text: #f2f4f8;
+  --color-text-muted: #9aa3b2;
+  --color-accent: #7c4dff;
+  --color-accent-hover: #9068ff;
+  --color-deal: #00c853;
+  --color-danger: #ff5252;
+
+  --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --header-height: 3.5rem;
+  --content-max: 1200px;
+  --homepage-content-max: var(--content-max);
+  --rail-card-width: 204px;
+}

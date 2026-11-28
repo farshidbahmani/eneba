@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit media — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Edit media</h1>
+    <p class="admin-page-lead">Accessibility and metadata for this asset.</p>
+
+    {{ form_start(form, { attr: { class: 'admin-form admin-form-card' } }) }}
+        {% if publicUrl %}
+            <section class="admin-form-section">
+                <h2 class="admin-form-section__title">Preview</h2>
+                <img src="{{ publicUrl }}" alt="" class="admin-preview">
+            </section>
+        {% endif %}
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Details</h2>
+            {{ form_row(form.originalFilename) }}
+            {{ form_row(form.altText) }}
+        </section>
+        {% include 'admin/_form_actions.html.twig' with {
+            submit_label: 'Save media',
+            cancel_path: path('admin_media_index'),
+        } %}
+    {{ form_end(form) }}
+{% endblock %}

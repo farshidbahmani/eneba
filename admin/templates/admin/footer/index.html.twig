@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Footer — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Footer</h1>
+    <p class="admin-page-lead">Drag columns and links to reorder. Changes appear on the storefront after cache refresh.</p>
+
+    <section class="admin-card admin-card--stack">
+        <h2 class="admin-card__title">Branding</h2>
+        <p class="admin-text-muted">
+            {% if settings.logo %}Logo configured.{% else %}No footer logo yet.{% endif %}
+            {% if settings.copyrightText %} Copyright: {{ settings.copyrightText|slice(0, 80) }}{% if settings.copyrightText|length > 80 %}…{% endif %}{% endif %}
+        </p>
+        <p><a class="admin-btn" href="{{ path('admin_footer_settings') }}">Edit branding</a></p>
+    </section>
+
+    <section class="admin-card admin-card--stack">
+        <div class="admin-card__header-row">
+            <h2 class="admin-card__title">Social links</h2>
+            <a class="admin-btn admin-btn--primary admin-btn--small" href="{{ path('admin_footer_social_new') }}">Add social</a>
+        </div>
+        {% if socialLinks is empty %}
+            <p class="admin-text-muted">No social links yet.</p>
+        {% else %}
+            <ul id="admin-footer-social" class="admin-footer-social__list"
+                data-reorder-url="{{ path('admin_footer_reorder_social') }}"
+                data-csrf="{{ csrf_token('footer_reorder_social') }}">
+                {% for social in socialLinks %}
+                    <li class="admin-footer-social__item" data-id="{{ social.id }}">
+                        <span class="admin-nav-tree__handle" aria-hidden="true">⋮⋮</span>
+                        <span>{{ social.label }} · {{ social.href }}{% if not social.visible %} <span class="admin-badge admin-badge--muted">Hidden</span>{% endif %}</span>
+                        <span class="admin-nav-tree__actions">
+                            <a href="{{ path('admin_footer_social_edit', { id: social.id }) }}">Edit</a>
+                            <form method="post" action="{{ path('admin_footer_social_delete', { id: social.id }) }}" class="admin-inline-form" onsubmit="return confirm('Delete this social link?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ social.id) }}">
+                                <button type="submit" class="admin-btn admin-btn--danger admin-btn--small">Delete</button>
+                            </form>
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    <section class="admin-card">
+        <p>
+            <a class="admin-btn admin-btn--primary" href="{{ path('admin_footer_column_new') }}">Add column</a>
+        </p>
+        {% if columns is empty %}
+            <p class="admin-text-muted">No footer columns yet.</p>
+        {% else %}
+            <ul id="admin-footer-columns"
+                class="admin-footer-columns"
+                data-reorder-url="{{ path('admin_footer_reorder_columns') }}"
+                data-csrf="{{ csrf_token('footer_reorder_columns') }}">
+                {% for block in columns %}
+                    {% set column = block.column %}
+                    <li class="admin-footer-column" data-id="{{ column.id }}">
+                        <div class="admin-footer-column__head">
+                            <span class="admin-nav-tree__handle" aria-hidden="true">⋮⋮</span>
+                            <strong>{{ column.title ?: '(Untitled column)' }}</strong>
+                            {% if not column.visible %}<span class="admin-badge admin-badge--muted">Hidden</span>{% endif %}
+                            <span class="admin-nav-tree__actions">
+                                <a href="{{ path('admin_footer_link_new', { columnId: column.id }) }}">Add link</a>
+                                <a href="{{ path('admin_footer_column_edit', { id: column.id }) }}">Edit column</a>
+                                <form method="post" action="{{ path('admin_footer_column_delete', { id: column.id }) }}" class="admin-inline-form" onsubmit="return confirm('Delete this column and all links?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ column.id) }}">
+                                    <button type="submit" class="admin-btn admin-btn--danger admin-btn--small">Delete</button>
+                                </form>
+                            </span>
+                        </div>
+                        <ul class="admin-nav-tree__list admin-nav-tree__list--root admin-footer-links"
+                            data-column-id="{{ column.id }}"
+                            data-reorder-url="{{ path('admin_footer_reorder_links') }}"
+                            data-csrf="{{ csrf_token('footer_reorder_links') }}"
+                            data-parent-id="">
+                            {% for node in block.links %}
+                                {% include 'admin/footer/_link_item.html.twig' with { node: node, column: column } only %}
+                            {% endfor %}
+                        </ul>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}
+
+{% block body_class %} admin-body--footer{% endblock %}
+
+{% block scripts %}
+    {% if columns is not empty or socialLinks is not empty %}
+        <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js" crossorigin="anonymous"></script>
+        <script src="{{ asset('js/admin-footer-reorder.js') }}"></script>
+    {% endif %}
+{% endblock %}

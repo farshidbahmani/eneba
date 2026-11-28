@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info:
+  title: Catalog API (MVP)
+  version: 0.0.0
+  description: |
+    **Bounded context:** Catalog (ADR-0050).
+
+    **No public HTTP endpoints in the MVP** (ADR-0105).
+
+    Catalog owns **Product** and **Offer** write-side rules and commands. Buyer-facing
+    product reads, store listing, search, filters, homepage blocks, and PDP data are
+    exposed **only** through the **Discovery** OpenAPI module.
+
+    Do not duplicate Discovery operations or schemas here. Seed and catalog maintenance
+    are via fixtures/scripts — not public REST (ADR-0002).
+
+paths: {}

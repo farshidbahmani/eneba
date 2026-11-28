@@ -1,0 +1,7 @@
+extends:
+  - recommended
+
+apis:
+  bundled@v1:
+    root: openapi.root.yaml
+    output: dist/openapi.bundled.yaml

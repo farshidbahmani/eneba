@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Orders — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Orders</h1>
+    <p class="admin-page-lead">{{ total }} order(s) total. Payment and fulfillment status only — digital keys are not shown in admin.</p>
+
+    <section class="admin-card">
+        {% if orders is empty %}
+            <p class="admin-text-muted">No orders yet.</p>
+        {% else %}
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Placed</th>
+                        <th scope="col">Buyer</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Payment</th>
+                        <th scope="col">Fulfillment</th>
+                        <th scope="col">Total</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>{{ order.placedAt|date('Y-m-d H:i') }}</td>
+                            <td>{{ order.buyer.email }}</td>
+                            <td><code>{{ order.status }}</code></td>
+                            <td><code>{{ order.paymentStatus }}</code></td>
+                            <td><code>{{ order.fulfillmentStatus }}</code></td>
+                            <td>{{ (order.totalCents / 100)|number_format(2) }} EUR</td>
+                            <td><a href="{{ path('admin_commerce_orders_show', { id: order.id }) }}">View</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

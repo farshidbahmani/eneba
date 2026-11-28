@@ -1,0 +1,57 @@
+openapi: 3.1.0
+info:
+  title: Eneba Marketplace Application API
+  version: 0.1.0
+  description: |
+    Composition root for Redocly bundle (ADR-0190 BU-1).
+    Operations are defined only in context modules under `v1/`.
+
+servers:
+  - url: https://api.example.test
+    description: Placeholder for examples (ADR-0179)
+
+paths:
+  /api/v1/products:
+    $ref: './v1/discovery.yaml#/paths/~1api~1v1~1products'
+  /api/v1/products/{productId}:
+    $ref: './v1/discovery.yaml#/paths/~1api~1v1~1products~1{productId}'
+  /api/v1/search/products:
+    $ref: './v1/discovery.yaml#/paths/~1api~1v1~1search~1products'
+  /api/v1/storefront/meta:
+    $ref: './v1/discovery.yaml#/paths/~1api~1v1~1storefront~1meta'
+  /api/v1/storefront/shell:
+    $ref: './v1/discovery.yaml#/paths/~1api~1v1~1storefront~1shell'
+  /api/v1/homepage:
+    $ref: './v1/discovery.yaml#/paths/~1api~1v1~1homepage'
+  /api/v1/auth/register:
+    $ref: './v1/identity.yaml#/paths/~1api~1v1~1auth~1register'
+  /api/v1/auth/login:
+    $ref: './v1/identity.yaml#/paths/~1api~1v1~1auth~1login'
+  /api/v1/auth/logout:
+    $ref: './v1/identity.yaml#/paths/~1api~1v1~1auth~1logout'
+  /api/v1/auth/password-reset/request:
+    $ref: './v1/identity.yaml#/paths/~1api~1v1~1auth~1password-reset~1request'
+  /api/v1/auth/password-reset/confirm:
+    $ref: './v1/identity.yaml#/paths/~1api~1v1~1auth~1password-reset~1confirm'
+  /api/v1/csrf-token:
+    $ref: './v1/identity.yaml#/paths/~1api~1v1~1csrf-token'
+  /api/v1/cart:
+    $ref: './v1/order.yaml#/paths/~1api~1v1~1cart'
+  /api/v1/cart/lines:
+    $ref: './v1/order.yaml#/paths/~1api~1v1~1cart~1lines'
+  /api/v1/cart/lines/{offerId}:
+    $ref: './v1/order.yaml#/paths/~1api~1v1~1cart~1lines~1{offerId}'
+  /api/v1/checkout/reviews:
+    $ref: './v1/order.yaml#/paths/~1api~1v1~1checkout~1reviews'
+  /api/v1/checkout/reviews/{reviewId}/commit:
+    $ref: './v1/order.yaml#/paths/~1api~1v1~1checkout~1reviews~1{reviewId}~1commit'
+  /api/v1/orders:
+    $ref: './v1/order.yaml#/paths/~1api~1v1~1orders'
+  /api/v1/orders/{orderId}:
+    $ref: './v1/order.yaml#/paths/~1api~1v1~1orders~1{orderId}'
+  /api/v1/orders/{orderId}/checkout-sessions:
+    $ref: './v1/payment.yaml#/paths/~1api~1v1~1orders~1{orderId}~1checkout-sessions'
+  /api/v1/health/live:
+    $ref: './v1/meta.yaml#/paths/~1api~1v1~1health~1live'
+  /api/v1/health/ready:
+    $ref: './v1/meta.yaml#/paths/~1api~1v1~1health~1ready'

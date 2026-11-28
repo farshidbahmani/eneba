@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info:
+  title: Cross-cutting API (MVP)
+  version: 0.1.0
+  description: |
+    Infrastructure operations outside bounded contexts (ADR-0104).
+    Health semantics ADR-0073; exposure H-C.
+
+servers:
+  - url: https://api.example.test
+    description: Placeholder origin for examples (ADR-0179)
+
+paths:
+  /api/v1/health/live:
+    get:
+      operationId: meta_health_live_get
+      summary: Liveness probe
+      description: |
+        Process can respond; **no** dependency checks (ADR-0073).
+        Public in production (H-C). No authentication.
+      responses:
+        '200':
+          description: Application process is live.
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/HealthStatusResponse'
+      tags: [Meta]
+
+  /api/v1/health/ready:
+    get:
+      operationId: meta_health_ready_get
+      summary: Readiness probe
+      description: |
+        PostgreSQL, Redis, and RabbitMQ must be healthy (ADR-0073).
+        Production: localhost/internal only (H-C). No authentication.
+      responses:
+        '200':
+          description: All required dependencies healthy.
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/HealthStatusResponse'
+        '503':
+          description: One or more dependencies unavailable (ADR-0073).
+          content:
+            application/problem+json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/Problem'
+      tags: [Meta]
+
+tags:
+  - name: Meta
+    description: Cross-cutting infrastructure (ADR-0104).

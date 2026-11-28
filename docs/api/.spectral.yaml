@@ -1,0 +1,3 @@
+# ADR-0192 (BU-2) — OAS baseline for modular contracts.
+extends:
+  - spectral:oas

@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info:
+  title: Inventory API (MVP)
+  version: 0.0.0
+  description: |
+    **Bounded context:** Inventory (ADR-0050).
+
+    **No public HTTP operations in the MVP.**
+
+    Key reservation, allocation, release, and stock mechanics are exposed only through
+    **internal Application-level** contracts invoked from other contexts (primarily **Order**),
+    per architecture decisions. Do not add public Inventory REST endpoints here unless
+    separately approved.
+
+    Authoring order: pass-1 stub only — [ADR-0090](../../adr/0090-openapi-authoring-order.md).
+
+paths: {}

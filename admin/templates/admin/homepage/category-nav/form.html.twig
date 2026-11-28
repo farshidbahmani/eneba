@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">{{ title }}</h1>
+    <p class="admin-page-lead"><a href="{{ path('admin_homepage_category_nav_index') }}">← Back to category navigation</a></p>
+
+    {{ form_start(form, { attr: { class: 'admin-form admin-form-card admin-form--wide', id: 'category-nav-item-form' } }) }}
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Icon &amp; label</h2>
+            <div class="admin-icon-preview-block" id="category-nav-icon-preview" data-preview-type="{{ iconPreviewType }}">
+                <h3 class="admin-banner-preview-block__label">Icon preview</h3>
+                <div class="admin-category-nav-icon-preview" id="category-nav-icon-preview-mount">
+                    {% if iconPreviewType == 'svg' and iconPreviewSvg %}
+                        <div class="admin-category-nav-icon-preview__svg" aria-hidden="true">{{ iconPreviewSvg|raw }}</div>
+                    {% elseif iconPreviewUrl %}
+                        <img class="admin-preview" src="{{ iconPreviewUrl }}" alt="" width="80" height="80" loading="lazy" decoding="async">
+                    {% else %}
+                        <p class="admin-text-muted js-category-nav-preview-empty">No icon to preview yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {{ form_row(form.iconType, { attr: { class: 'js-category-nav-icon-type' } }) }}
+            <div class="js-category-nav-icon-panel js-category-nav-icon-panel--image">
+                {{ form_row(form.iconMedia) }}
+            </div>
+            <div class="js-category-nav-icon-panel js-category-nav-icon-panel--svg" hidden>
+                {{ form_row(form.iconSvgMarkup) }}
+            </div>
+            {{ form_row(form.label) }}
+        </section>
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Destination</h2>
+            {{ form_row(form.linkKind) }}
+            {{ form_row(form.href) }}
+            {{ form_row(form.visible) }}
+        </section>
+        {% include 'admin/_form_actions.html.twig' with { submit_label: isCreate ? 'Create item' : 'Save item' } %}
+    {{ form_end(form) }}
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ asset('js/admin-category-nav-icon-form.js') }}"></script>
+{% endblock %}

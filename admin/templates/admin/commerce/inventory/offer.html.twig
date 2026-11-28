@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inventory — {{ offer.product.title }} — Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Keys for {{ offer.product.title }}</h1>
+    <p class="admin-page-lead">
+        Offer <code>{{ offer.id }}</code> · {{ offer.sellerName }} ·
+        Available {{ stock.available }} · Reserved {{ stock.reserved }} · Allocated {{ stock.allocated }}
+    </p>
+    <p><a href="{{ path('admin_commerce_inventory_index') }}">← All inventory</a></p>
+
+    <section class="admin-card">
+        <h2 class="admin-card__title">Import keys</h2>
+        {{ form_start(importForm, { attr: { class: 'admin-form' } }) }}
+        {{ form_row(importForm.plaintextKeys) }}
+        {% include 'admin/_form_actions.html.twig' with { submit_label: 'Import and encrypt' } %}
+        {{ form_end(importForm) }}
+    </section>
+{% endblock %}

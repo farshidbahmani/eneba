@@ -1,0 +1,98 @@
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+    media.storage_dir: '%env(resolve:MEDIA_STORAGE_DIR)%'
+    media.public_base_url: '%env(MEDIA_PUBLIC_BASE_URL)%'
+    env(CANONICAL_APP_URL): 'http://localhost:8000'
+    env(FRONTEND_BASE_URL): 'http://localhost:5173'
+    env(MAILER_FROM): 'noreply@example.test'
+    env(KEY_ENCRYPTION_SECRET): 'dev-key-encryption-secret-change-me'
+    env(STRIPE_SECRET_KEY): ''
+    env(STRIPE_WEBHOOK_SECRET): ''
+    env(STRIPE_WEBHOOK_ALLOW_UNSIGNED): 'false'
+    env(MESSENGER_TRANSPORT_DSN): 'amqp://marketplace:marketplace_dev_only@127.0.0.1:5672/%2f/messages'
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Discovery\Application\PublicCdnBaseUrlResolverInterface: '@App\Discovery\Application\CloudflareR2PublicBaseUrlResolver'
+
+    App\Discovery\Application\MediaPublicUrlBuilder:
+        arguments:
+            $fallbackPublicBaseUrl: '%media.public_base_url%'
+
+    App\Discovery\Application\StoredMediaUrlResolver:
+        arguments:
+            $fallbackPublicBaseUrl: '%media.public_base_url%'
+
+    App\Controller\Discovery\MediaDeliveryController:
+        arguments:
+            $storageDir: '%media.storage_dir%'
+
+    App\Discovery\Application\DiscoveryProblemResponseFactory:
+        arguments:
+            $canonicalAppUrl: '%env(CANONICAL_APP_URL)%'
+
+    App\Identity\Application\BuyerAuthService:
+        arguments:
+            $mailerFrom: '%env(MAILER_FROM)%'
+            $frontendBaseUrl: '%env(FRONTEND_BASE_URL)%'
+
+    Marketplace\Persistence\Inventory\DigitalKeyEncryption:
+        arguments:
+            $encryptionSecret: '%env(KEY_ENCRYPTION_SECRET)%'
+
+    Marketplace\Persistence\Inventory\DigitalKeyStockCounter: ~
+
+    App\Order\Application\OrderProblemResponseFactory:
+        arguments:
+            $canonicalAppUrl: '%env(CANONICAL_APP_URL)%'
+
+    App\Payment\Application\StripePaymentGateway:
+        alias: App\Payment\Application\ResolvingStripePaymentGateway
+
+    App\Payment\Application\ResolvingStripePaymentGateway:
+        arguments:
+            $stripeSecretKey: '%env(STRIPE_SECRET_KEY)%'
+
+    App\Payment\Application\LiveStripePaymentGateway:
+        arguments:
+            $stripeSecretKey: '%env(STRIPE_SECRET_KEY)%'
+            $kernelEnvironment: '%kernel.environment%'
+
+    App\Payment\Application\TestStripePaymentGateway:
+        arguments:
+            $frontendBaseUrl: '%env(FRONTEND_BASE_URL)%'
+
+    App\Payment\Application\CheckoutSessionService:
+        arguments:
+            $frontendBaseUrl: '%env(FRONTEND_BASE_URL)%'
+
+    App\Controller\Payment\StripeWebhookController:
+        arguments:
+            $stripeWebhookSecret: '%env(STRIPE_WEBHOOK_SECRET)%'
+            $allowUnsignedWebhooks: '%env(bool:STRIPE_WEBHOOK_ALLOW_UNSIGNED)%'
+
+    App\Discovery\Application\CachedStorefrontShellProvider:
+        arguments:
+            $inner: '@App\Discovery\Application\StorefrontShellProvider'
+
+when@test:
+    services:
+        App\Payment\Application\StripePaymentGateway:
+            alias: App\Payment\Application\TestStripePaymentGateway

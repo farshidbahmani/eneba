@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">{{ title }}</h1>
+  <p class="admin-page-lead"><a href="{{ path('admin_navigation_index') }}">← Back to navigation</a></p>
+
+    {{ form_start(form, { attr: { class: 'admin-form admin-form-card' } }) }}
+        {{ form_row(form.label) }}
+        {{ form_row(form.linkKind) }}
+        {{ form_row(form.href) }}
+        {{ form_row(form.parent) }}
+        {{ form_row(form.visible) }}
+        {% include 'admin/_form_actions.html.twig' with { submit_label: 'Save item' } %}
+    {{ form_end(form) }}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Page SEO — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Per-page SEO</h1>
+    <p><a class="admin-btn admin-btn--primary" href="{{ path('admin_seo_page_new') }}">Add page</a></p>
+    {% if pages is empty %}
+        <p class="admin-text-muted">No per-page overrides yet.</p>
+    {% else %}
+        <table class="admin-table">
+            <thead>
+                <tr><th>Path</th><th>Title</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for page in pages %}
+                    <tr>
+                        <td><code>{{ page.pathPattern }}</code></td>
+                        <td>{{ page.metaTitle ?? '—' }}</td>
+                        <td class="admin-table__actions">
+                            <a href="{{ path('admin_seo_page_edit', { id: page.id }) }}">Edit</a>
+                            <form method="post" action="{{ path('admin_seo_page_delete', { id: page.id }) }}" class="admin-inline-form" onsubmit="return confirm('Delete?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ page.id) }}">
+                                <button type="submit" class="admin-btn admin-btn--danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

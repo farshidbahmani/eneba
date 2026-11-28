@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Digital inventory — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Digital inventory</h1>
+    <p class="admin-page-lead">Stock counts per offer. Import encrypts keys at rest (ADR-0036). Plaintext keys are never shown after import.</p>
+    <form method="post" action="{{ path('admin_commerce_inventory_sync_all') }}" class="admin-inline-form">
+        <input type="hidden" name="_token" value="{{ csrf_token('inventory_sync_all') }}">
+        <button type="submit" class="admin-btn">Sync all offer availability from stock</button>
+    </form>
+
+    <section class="admin-card">
+        {% if rows is empty %}
+            <p class="admin-text-muted">No offers yet. Create a product with offers first.</p>
+        {% else %}
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Seller</th>
+                        <th scope="col">Available</th>
+                        <th scope="col">Reserved</th>
+                        <th scope="col">Allocated</th>
+                        <th scope="col">Catalog status</th>
+                        <th scope="col"><span class="admin-sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        {% set offer = row.offer %}
+                        {% set stock = row.stock %}
+                        <tr>
+                            <td>{{ offer.product.title }}</td>
+                            <td>{{ offer.sellerName }}</td>
+                            <td>{{ stock.available }}</td>
+                            <td>{{ stock.reserved }}</td>
+                            <td>{{ stock.allocated }}</td>
+                            <td><code>{{ offer.availability }}</code></td>
+                            <td><a href="{{ path('admin_commerce_inventory_offer', { id: offer.id }) }}">Manage keys</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

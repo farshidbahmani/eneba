@@ -1,0 +1,251 @@
+openapi: 3.1.0
+info:
+  title: Order API (MVP)
+  version: 0.1.0
+  description: |
+    Cart, checkout review/commit, and buyer order history (ADR-0110).
+    Payment intents live in `payment.yaml` (ADR-0109).
+
+servers:
+  - url: https://api.example.test
+    description: Placeholder origin for examples (ADR-0179)
+
+paths:
+  /api/v1/cart:
+    get:
+      operationId: order_cart_get
+      summary: Current session cart
+      description: |
+        Guest or authenticated buyer (ADR-0101, ADR-0041).
+        Ownership from server session only (ADR-0057).
+      responses:
+        '200':
+          description: Cart lines and subtotal.
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/CartResponse'
+      tags: [Order]
+
+  /api/v1/cart/lines:
+    post:
+      operationId: order_cart_lines_create
+      summary: Add offer line to cart
+      description: |
+        One line per offer (ADR-0106). Quantity 1–5 (ADR-0004).
+        Does not reserve inventory (ADR-0019).
+      parameters:
+        - $ref: './_components.yaml#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './_components.yaml#/components/schemas/CartLineCreateRequest'
+      responses:
+        '200':
+          description: Updated cart.
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/CartResponse'
+        '403':
+          $ref: './_components.yaml#/components/responses/ProblemCsrfForbidden'
+        '422':
+          description: Validation failure (stock, quantity, offer).
+          content:
+            application/problem+json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/ValidationProblem'
+      tags: [Order]
+
+  /api/v1/cart/lines/{offerId}:
+    patch:
+      operationId: order_cart_line_update
+      summary: Update cart line quantity
+      parameters:
+        - $ref: './_components.yaml#/components/parameters/CsrfHeader'
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            $ref: './_components.yaml#/components/schemas/UuidV4'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './_components.yaml#/components/schemas/CartLinePatchRequest'
+      responses:
+        '200':
+          description: Updated cart.
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/CartResponse'
+        '403':
+          $ref: './_components.yaml#/components/responses/ProblemCsrfForbidden'
+        '404':
+          $ref: './_components.yaml#/components/responses/ProblemNotFound'
+        '422':
+          description: Invalid quantity or offer id.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/ValidationProblem'
+      tags: [Order]
+    delete:
+      operationId: order_cart_line_delete
+      summary: Remove cart line
+      parameters:
+        - $ref: './_components.yaml#/components/parameters/CsrfHeader'
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            $ref: './_components.yaml#/components/schemas/UuidV4'
+      responses:
+        '200':
+          description: Updated cart.
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/CartResponse'
+        '403':
+          $ref: './_components.yaml#/components/responses/ProblemCsrfForbidden'
+        '404':
+          $ref: './_components.yaml#/components/responses/ProblemNotFound'
+        '422':
+          $ref: './_components.yaml#/components/responses/ProblemInvalidUuid'
+      tags: [Order]
+
+  /api/v1/checkout/reviews:
+    post:
+      operationId: order_checkout_reviews_create
+      summary: Create checkout review snapshot
+      description: |
+        Authoritative read-only review; 15m TTL (ADR-0025, ADR-0063).
+        No order, no reservation, no payment.
+      parameters:
+        - $ref: './_components.yaml#/components/parameters/CsrfHeader'
+      responses:
+        '201':
+          description: Review created from current cart.
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/CheckoutReviewResponse'
+        '403':
+          $ref: './_components.yaml#/components/responses/ProblemCsrfForbidden'
+        '409':
+          $ref: './_components.yaml#/components/responses/ProblemCheckoutReviewDrift'
+        '422':
+          description: Empty cart or validation failure.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/ValidationProblem'
+      tags: [Order]
+
+  /api/v1/checkout/reviews/{reviewId}/commit:
+    post:
+      operationId: order_checkout_review_commit
+      summary: Commit checkout and create order
+      description: |
+        Atomic order create + inventory reservation + review consume (ADR-0094, ADR-0064).
+        No payment on this step.
+      parameters:
+        - $ref: './_components.yaml#/components/parameters/CsrfHeader'
+        - name: reviewId
+          in: path
+          required: true
+          schema:
+            $ref: './_components.yaml#/components/schemas/UuidV4'
+      responses:
+        '201':
+          description: Order created in pending_payment.
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/CheckoutCommitResponse'
+        '403':
+          $ref: './_components.yaml#/components/responses/ProblemCsrfForbidden'
+        '409':
+          description: Drift, expiry, or consumed review.
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                  - $ref: './_components.yaml#/components/schemas/CheckoutReviewDriftProblem'
+                  - $ref: './_components.yaml#/components/schemas/Problem'
+        '422':
+          $ref: './_components.yaml#/components/responses/ProblemInvalidUuid'
+      tags: [Order]
+
+  /api/v1/orders:
+    get:
+      operationId: order_orders_list
+      summary: List buyer orders
+      description: |
+        Authenticated buyer only (ADR-0044). Default limit 20, max 20 (ADR-0136).
+        placedAt desc, orderId asc tie-break (ADR-0155).
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Paginated order summaries (ADR-0156).
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/OrderSummaryListResponse'
+        '401':
+          $ref: './_components.yaml#/components/responses/ProblemAuthFailed'
+        '422':
+          $ref: './_components.yaml#/components/responses/ProblemPaginationInvalidQuery'
+      tags: [Order]
+
+  /api/v1/orders/{orderId}:
+    get:
+      operationId: order_order_get
+      summary: Order detail with line snapshots
+      description: |
+        Buyer-scoped; cross-owner missing → 404 (ADR-0044, ADR-0172).
+        Keys on lines when fulfilled only (ADR-0158, ADR-0159).
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            $ref: './_components.yaml#/components/schemas/UuidV4'
+      responses:
+        '200':
+          description: Order detail response (ADR-0158).
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/OrderDetailResponse'
+        '401':
+          $ref: './_components.yaml#/components/responses/ProblemAuthFailed'
+        '404':
+          $ref: './_components.yaml#/components/responses/ProblemNotFound'
+        '422':
+          $ref: './_components.yaml#/components/responses/ProblemInvalidUuid'
+      tags: [Order]
+
+tags:
+  - name: Order
+    description: Cart, checkout, and orders (ADR-0110).

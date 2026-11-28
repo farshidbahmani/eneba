@@ -1,0 +1,87 @@
+framework:
+    messenger:
+        failure_transport: failed
+
+        transports:
+            sync: 'sync://'
+
+            webhooks:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    exchange:
+                        name: marketplace.webhooks
+                        type: direct
+                    queues:
+                        marketplace.webhooks:
+                            binding_keys: [webhooks]
+                retry_strategy:
+                    max_retries: 5
+                    delay: 1000
+                    multiplier: 2
+                    max_delay: 60000
+
+            mail:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    exchange:
+                        name: marketplace.mail
+                        type: direct
+                    queues:
+                        marketplace.mail:
+                            binding_keys: [mail]
+                retry_strategy:
+                    max_retries: 8
+                    delay: 2000
+                    multiplier: 2
+                    max_delay: 300000
+
+            reservations:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    exchange:
+                        name: marketplace.reservations
+                        type: direct
+                    queues:
+                        marketplace.reservations:
+                            binding_keys: [reservations]
+                retry_strategy:
+                    max_retries: 5
+                    delay: 1000
+                    multiplier: 2
+                    max_delay: 60000
+
+            failed:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    exchange:
+                        name: marketplace.failed
+                        type: fanout
+                    queues:
+                        marketplace.failed: ~
+
+            scheduler_default: 'schedule://default'
+
+        routing:
+            App\Messaging\Message\ProcessStripeWebhookMessage: webhooks
+            App\Messaging\Message\ScanExpiredReservationsMessage: reservations
+            Symfony\Component\Mailer\Messenger\SendEmailMessage: mail
+
+when@dev:
+    framework:
+        messenger:
+            routing:
+                App\Messaging\Message\ProcessStripeWebhookMessage: webhooks
+                App\Messaging\Message\ScanExpiredReservationsMessage: reservations
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                webhooks: 'sync://'
+                mail: 'sync://'
+                reservations: 'sync://'
+                failed: 'in-memory://'
+            routing:
+                App\Messaging\Message\ProcessStripeWebhookMessage: webhooks
+                App\Messaging\Message\ScanExpiredReservationsMessage: reservations
+                Symfony\Component\Mailer\Messenger\SendEmailMessage: mail

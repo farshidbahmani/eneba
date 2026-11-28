@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Product collections — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Product collections</h1>
+    <p class="admin-page-lead">Rails on the homepage reference these slugs (<code>best-sellers</code>, <code>deals</code>, <code>featured</code>, …).</p>
+    <p><a class="admin-btn" href="{{ path('admin_catalog_products_index') }}">Products</a></p>
+
+    <section class="admin-card">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Slug</th>
+                    <th scope="col">Rule</th>
+                    <th scope="col">Manual items</th>
+                    <th scope="col"><span class="admin-sr-only">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for collection in collections %}
+                    <tr>
+                        <td><code>{{ collection.slug }}</code></td>
+                        <td>{{ collection.ruleType }}</td>
+                        <td>{{ collection.items|length }}</td>
+                        <td><a href="{{ path('admin_catalog_collections_edit', { id: collection.id }) }}">Edit</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

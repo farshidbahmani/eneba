@@ -1,0 +1,87 @@
+{% use 'form_div_layout.html.twig' %}
+
+{%- block form_label -%}
+    {%- if label is not same as(false) -%}
+        {%- if not compound -%}
+            {% set label_attr = label_attr|merge({'for': id}) %}
+        {%- endif -%}
+        {% set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' admin-field__label')|trim}) %}
+        {% if required -%}
+            {% set label_attr = label_attr|merge({class: (label_attr.class ~ ' admin-field__label--required')|trim}) %}
+        {%- endif -%}
+        <{{ element|default('label') }}{% if label_attr %}{% with { attr: label_attr } %}{{ block('attributes') }}{% endwith %}{% endif %}>
+            {{- block('form_label_content') -}}
+        </{{ element|default('label') }}>
+    {%- endif -%}
+{%- endblock form_label -%}
+
+{%- block form_help -%}
+    {%- if help is not empty -%}
+        {%- set help_attr = help_attr|merge({class: (help_attr.class|default('') ~ ' admin-field__help')|trim}) -%}
+        {{ parent() }}
+    {%- endif -%}
+{%- endblock form_help -%}
+
+{%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <ul class="admin-field__errors">
+            {%- for error in errors -%}
+                <li>{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{%- endblock form_errors -%}
+
+{%- block form_row -%}
+    {%- set widget_attr = {} -%}
+    {%- if help is not empty -%}
+        {%- set widget_attr = {attr: {'aria-describedby': id ~ '_help'}} -%}
+    {%- endif -%}
+    {%- set row_attr = row_attr|merge({class: (row_attr.class|default('') ~ ' admin-field')|trim}) -%}
+    {%- if errors|length > 0 -%}
+        {%- set row_attr = row_attr|merge({class: (row_attr.class ~ ' admin-field--invalid')|trim}) -%}
+    {%- endif -%}
+    <div{% with { attr: row_attr } %}{{ block('attributes') }}{% endwith %}>
+        {{- form_label(form) -}}
+        {{- form_widget(form, widget_attr) -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock form_row -%}
+
+{%- block widget_attributes -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' admin-field__control')|trim}) -%}
+    {{- parent() -}}
+{%- endblock widget_attributes -%}
+
+{%- block textarea_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' admin-field__control admin-field__control--textarea')|trim}) -%}
+    <textarea {{ block('widget_attributes') }}>{{ value }}</textarea>
+{%- endblock textarea_widget -%}
+
+{%- block media_picker_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' admin-media-picker__select')|trim}) -%}
+    <div class="admin-media-picker"
+         data-media-picker
+         data-multiple="{{ media_picker_multiple|default(false) ? '1' : '0' }}">
+        <div class="admin-media-picker__preview" data-media-picker-preview>
+            {%- set media_asset = media_asset_resolve(value) -%}
+            {%- if media_asset is not null -%}
+                {%- set preview_url = media_asset_url(media_asset) -%}
+                {%- if preview_url -%}
+                    <img src="{{ preview_url }}" alt="" class="admin-media-picker__thumb">
+                {%- endif -%}
+                <span class="admin-media-picker__name">{{ media_asset.originalFilename }}</span>
+            {%- elseif value is not empty -%}
+                <span class="admin-media-picker__name">Media selected</span>
+            {%- else -%}
+                <span class="admin-text-muted">No file selected</span>
+            {%- endif -%}
+        </div>
+        <div class="admin-media-picker__actions">
+            <button type="button" class="admin-btn admin-btn--secondary" data-media-picker-open>Browse library</button>
+            <button type="button" class="admin-btn admin-btn--secondary" data-media-picker-clear>Clear</button>
+        </div>
+        {{- block('choice_widget_collapsed') -}}
+    </div>
+{%- endblock media_picker_widget -%}

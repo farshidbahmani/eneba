@@ -1,0 +1,24 @@
+# Optional overlay: use PostgreSQL on the host (keep existing data) instead of the Compose postgres service.
+# Copy to compose.override.yaml and adjust the password.
+#
+#   docker compose stop postgres
+#   docker compose up -d
+
+services:
+  backend:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DATABASE_URL: postgresql://eneba_user:EnebaPass123@host.docker.internal:5432/eneba?serverVersion=18
+
+  admin:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DATABASE_URL: postgresql://eneba_user:EnebaPass123@host.docker.internal:5432/eneba?serverVersion=18
+
+  backend-worker:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DATABASE_URL: postgresql://eneba_user:EnebaPass123@host.docker.internal:5432/eneba?serverVersion=18

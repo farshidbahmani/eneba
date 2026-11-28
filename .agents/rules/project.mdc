@@ -1,0 +1,33 @@
+---
+alwaysApply: true
+---
+## AI Conversation Logging
+
+Maintaining a complete and auditable record of AI-assisted development is mandatory.
+
+Requirements:
+
+1. Preserve complete AI conversation transcripts using SpecStory or Cursor's Export Transcript feature.
+2. Store exported conversations inside the repository.
+3. Organize conversations by development phase and agent.
+4. Never replace complete transcripts with summaries.
+5. Keep a separate decision log documenting important architectural and implementation decisions.
+6. Record the date, task, agent role, relevant files changed, and test results where available.
+7. Link important decisions to their corresponding conversation transcripts.
+8. Do not fabricate or reconstruct missing conversation messages.
+9. Before completing a major task, verify that its transcript has been saved.
+10. Never include API keys, passwords, access tokens, private keys, or other secrets in logs. Review and redact sensitive information before committing.
+
+Suggested structure:
+
+ai-logs/
+  README.md
+  discovery/
+  architecture/
+  backend/
+  frontend/
+  testing-security/
+  devops/
+  decisions/
+
+Documentation and decision records are not substitutes for complete conversation transcripts.

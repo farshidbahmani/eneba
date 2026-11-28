@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DoctrineMigrations;
+
+use Doctrine\DBAL\Schema\Schema;
+use Doctrine\Migrations\AbstractMigration;
+
+/**
+ * Admin-only tables (ADR-0203).
+ */
+final class Version20261126210000 extends AbstractMigration
+{
+    public function getDescription(): string
+    {
+        return 'Create admin_user table (admin application).';
+    }
+
+    public function up(Schema $schema): void
+    {
+        $this->addSql('CREATE TABLE admin_user (id UUID NOT NULL, email VARCHAR(180) NOT NULL, roles JSON NOT NULL, password VARCHAR(255) NOT NULL, enabled BOOLEAN NOT NULL, created_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, updated_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, PRIMARY KEY (id))');
+        $this->addSql('CREATE UNIQUE INDEX UNIQ_ADMIN_USER_EMAIL ON admin_user (email)');
+    }
+
+    public function down(Schema $schema): void
+    {
+        $this->addSql('DROP TABLE admin_user');
+    }
+}

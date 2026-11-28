@@ -1,0 +1,11 @@
+**/vendor
+**/node_modules
+**/.git
+**/.phpunit.cache
+**/var/cache
+**/var/log
+**/.env.local
+**/.specstory
+frontend/dist
+backend/var
+admin/var

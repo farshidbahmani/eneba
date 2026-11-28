@@ -1,0 +1,33 @@
+security:
+    password_hashers:
+        Marketplace\Persistence\Entity\Identity\Buyer:
+            algorithm: argon2id
+
+    providers:
+        buyer_provider:
+            entity:
+                class: Marketplace\Persistence\Entity\Identity\Buyer
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt|assets)/
+            security: false
+        webhooks:
+            pattern: ^/api/webhooks/
+            security: false
+        api:
+            pattern: ^/api
+            lazy: true
+            provider: buyer_provider
+            stateless: false
+
+    access_control: []
+
+when@test:
+    security:
+        password_hashers:
+            Marketplace\Persistence\Entity\Identity\Buyer:
+                algorithm: argon2id
+                time_cost: 3
+                memory_cost: 10

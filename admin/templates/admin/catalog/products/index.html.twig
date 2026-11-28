@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Products — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Products</h1>
+    <p class="admin-page-lead">Catalog products and seller offers consumed by Discovery listing, search, and PDP APIs.</p>
+    <p>
+        <a class="admin-btn admin-btn--primary" href="{{ path('admin_catalog_products_new') }}">Add product</a>
+        <a class="admin-btn" href="{{ path('admin_catalog_collections_index') }}">Product collections</a>
+    </p>
+
+    <section class="admin-card">
+        {% if products is empty %}
+            <p class="admin-text-muted">No products yet. Use <strong>Add product</strong> to create catalog entries.</p>
+        {% else %}
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Title</th>
+                        <th scope="col">Platform</th>
+                        <th scope="col">Region</th>
+                        <th scope="col">Genre</th>
+                        <th scope="col">Offers</th>
+                        <th scope="col">Deal</th>
+                        <th scope="col"><span class="admin-sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td>{{ product.title }}</td>
+                            <td><code>{{ product.platform }}</code></td>
+                            <td><code>{{ product.region }}</code></td>
+                            <td><code>{{ product.genre }}</code></td>
+                            <td>{{ product.offers|length }}</td>
+                            <td>{% if product.isDeal %}Yes{% else %}—{% endif %}</td>
+                            <td>
+                                <a href="{{ path('admin_catalog_products_edit', { id: product.id }) }}">Edit</a>
+                                <form method="post" action="{{ path('admin_catalog_products_delete', { id: product.id }) }}" class="admin-inline-form" onsubmit="return confirm('Delete this product and all offers?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id.toRfc4122) }}">
+                                    <button type="submit" class="admin-btn admin-btn--danger admin-btn--small">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Website settings — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Website settings</h1>
+    <p class="admin-page-lead">Branding, locale defaults, and contact details for the storefront.</p>
+
+    {{ form_start(form, { attr: { class: 'admin-form admin-form-card' } }) }}
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Branding</h2>
+            {{ form_row(form.websiteName) }}
+            {{ form_row(form.websiteTagline) }}
+            {{ form_row(form.logo) }}
+            {{ form_row(form.favicon) }}
+        </section>
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Locale &amp; currency</h2>
+            {{ form_row(form.defaultLocale) }}
+            {{ form_row(form.defaultCurrency) }}
+        </section>
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Contact &amp; legal</h2>
+            {{ form_row(form.contactEmail) }}
+            {{ form_row(form.copyrightText) }}
+        </section>
+        {% include 'admin/_form_actions.html.twig' with { submit_label: 'Save website settings' } %}
+    {{ form_end(form) }}
+{% endblock %}

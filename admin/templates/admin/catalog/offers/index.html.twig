@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Offers — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Offers</h1>
+    <p class="admin-page-lead">All seller offers in the catalog. Price and availability are edited on the parent product.</p>
+    <p>
+        <a class="admin-btn" href="{{ path('admin_catalog_products_index') }}">Products</a>
+        <a class="admin-btn" href="{{ path('admin_catalog_sellers_index') }}">Sellers</a>
+    </p>
+
+    <section class="admin-card">
+        {% if offers is empty %}
+            <p class="admin-text-muted">No offers yet. Add a product with at least one seller offer.</p>
+        {% else %}
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Seller</th>
+                        <th scope="col">Price</th>
+                        <th scope="col">Availability</th>
+                        <th scope="col">Stock</th>
+                        <th scope="col"><span class="admin-sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for offer in offers %}
+                        <tr>
+                            <td>{{ offer.product.title }}</td>
+                            <td>{{ offer.sellerName }}</td>
+                            <td>{{ (offer.priceCents / 100)|number_format(2) }}</td>
+                            <td><code>{{ offer.availability }}</code></td>
+                            <td>{{ stock[offer.id.toRfc4122] ?? 0 }}</td>
+                            <td>
+                                <a href="{{ path('admin_catalog_products_edit', { id: offer.product.id }) }}">Edit product</a>
+                                {% if is_granted('ROLE_ADMIN') %}
+                                    · <a href="{{ path('admin_commerce_inventory_offer', { id: offer.id }) }}">Keys</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

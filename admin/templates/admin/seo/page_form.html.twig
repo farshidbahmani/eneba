@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">{{ title }}</h1>
+    <p class="admin-page-lead">Per-route overrides for SPA paths. Use patterns such as <code>/</code> or <code>/products</code>.</p>
+
+    {{ form_start(form, { attr: { class: 'admin-form admin-form-card' } }) }}
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Page</h2>
+            {{ form_row(form.pathPattern) }}
+        </section>
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Meta</h2>
+            {{ form_row(form.metaTitle) }}
+            {{ form_row(form.metaDescription) }}
+            {{ form_row(form.keywords) }}
+            {{ form_row(form.robotsDirective) }}
+        </section>
+        {% include 'admin/_form_actions.html.twig' with {
+            submit_label: 'Save page SEO',
+            cancel_path: path('admin_seo_pages'),
+        } %}
+    {{ form_end(form) }}
+{% endblock %}

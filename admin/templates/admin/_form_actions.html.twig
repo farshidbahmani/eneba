@@ -1,0 +1,7 @@
+{# Primary save + optional cancel link inside Symfony forms #}
+<div class="admin-form-actions">
+    <button type="submit" class="admin-btn admin-btn--primary admin-btn--submit">{{ submit_label|default('Save') }}</button>
+    {% if cancel_path is defined %}
+        <a class="admin-btn admin-btn--secondary" href="{{ cancel_path }}">{{ cancel_label|default('Cancel') }}</a>
+    {% endif %}
+</div>

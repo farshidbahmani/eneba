@@ -1,0 +1,4 @@
+# DDL lives in admin/migrations/ — this app does not ship migrations.
+doctrine_migrations:
+    migrations_paths: {}
+    enable_profiler: false

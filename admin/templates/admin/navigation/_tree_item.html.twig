@@ -1,0 +1,26 @@
+{% set item = node.item %}
+<li class="admin-nav-tree__item" data-id="{{ item.id }}" data-visible="{{ item.visible ? '1' : '0' }}">
+    <span class="admin-nav-tree__row">
+        <span class="admin-nav-tree__handle" aria-hidden="true" title="Drag to reorder">⋮⋮</span>
+        <span class="admin-nav-tree__label">
+            {{ item.label }}
+            {% if not item.visible %}<span class="admin-badge admin-badge--muted">Hidden</span>{% endif %}
+            <span class="admin-nav-tree__meta">{{ item.linkKind }}{% if item.href %} · {{ item.href }}{% endif %}</span>
+        </span>
+        <span class="admin-nav-tree__actions">
+            <a href="{{ path('admin_navigation_new', { parent: item.id }) }}">Add child</a>
+            <a href="{{ path('admin_navigation_edit', { id: item.id }) }}">Edit</a>
+            <form method="post" action="{{ path('admin_navigation_delete', { id: item.id }) }}" class="admin-inline-form" onsubmit="return confirm('Delete this item and its children?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ item.id) }}">
+                <button type="submit" class="admin-btn admin-btn--danger admin-btn--small">Delete</button>
+            </form>
+        </span>
+    </span>
+    {% if node.children is not empty %}
+        <ul class="admin-nav-tree__list admin-nav-tree__list--nested" data-parent-id="{{ item.id }}">
+            {% for child in node.children %}
+                {% include 'admin/navigation/_tree_item.html.twig' with { node: child } only %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+</li>

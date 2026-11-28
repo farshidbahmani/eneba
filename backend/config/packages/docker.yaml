@@ -1,0 +1,5 @@
+# Applied when running inside the root Docker Compose stack (APP_RUNTIME env or explicit).
+when@dev:
+    framework:
+        trusted_proxies: '127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16'
+        trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port', 'x-forwarded-prefix']

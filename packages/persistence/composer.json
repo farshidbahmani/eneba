@@ -1,0 +1,15 @@
+{
+    "name": "marketplace/persistence",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "doctrine/orm": "^3.8",
+        "symfony/uid": "7.2.*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Marketplace\\Persistence\\": "src/"
+        }
+    }
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Marketplace Admin{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('styles/media-manager.css') }}">
+</head>
+<body class="admin-body{% block body_class %}{% endblock %}"
+      data-media-api-base="{{ path('admin_media_api_list') }}">
+{% if app.user %}
+    <div class="admin-shell">
+        <aside class="admin-sidebar" aria-label="Main navigation">
+            <h1 class="admin-sidebar__brand">Marketplace Admin</h1>
+            <nav class="admin-nav">
+                <a class="admin-nav__link{% if app.request.get('_route') == 'admin_dashboard' %} admin-nav__link--active{% endif %}" href="{{ path('admin_dashboard') }}">Dashboard</a>
+                <span class="admin-nav__section">Content</span>
+                {% if is_granted('ROLE_CONTENT_MANAGER') %}
+                    <a class="admin-nav__link{% if app.request.get('_route') == 'admin_site_settings' %} admin-nav__link--active{% endif %}" href="{{ path('admin_site_settings') }}">Website settings</a>
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_navigation' %} admin-nav__link--active{% endif %}" href="{{ path('admin_navigation_index') }}">Header navigation</a>
+                    <button type="button" class="admin-nav__link admin-nav__link--button" data-media-open-library>Media (R2)</button>
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_homepage_banners' %} admin-nav__link--active{% endif %}" href="{{ path('admin_homepage_banners_index') }}">Homepage banners</a>
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_homepage_category_nav' %} admin-nav__link--active{% endif %}" href="{{ path('admin_homepage_category_nav_index') }}">Homepage category navigation</a>
+                    <span class="admin-nav__section">Catalog</span>
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_catalog_products' or app.request.get('_route') starts with 'admin_api_catalog_products' %} admin-nav__link--active{% endif %}" href="{{ path('admin_catalog_products_index') }}">Products</a>
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_catalog_sellers' %} admin-nav__link--active{% endif %}" href="{{ path('admin_catalog_sellers_index') }}">Sellers</a>
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_catalog_offers' %} admin-nav__link--active{% endif %}" href="{{ path('admin_catalog_offers_index') }}">Offers</a>
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_catalog_collections' %} admin-nav__link--active{% endif %}" href="{{ path('admin_catalog_collections_index') }}">Product collections</a>
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_footer' %} admin-nav__link--active{% endif %}" href="{{ path('admin_footer_index') }}">Footer</a>
+                {% endif %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <span class="admin-nav__section">Commerce</span>
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_commerce_inventory' %} admin-nav__link--active{% endif %}" href="{{ path('admin_commerce_inventory_index') }}">Digital inventory</a>
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_commerce_orders' %} admin-nav__link--active{% endif %}" href="{{ path('admin_commerce_orders_index') }}">Orders</a>
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_commerce_buyers' %} admin-nav__link--active{% endif %}" href="{{ path('admin_commerce_buyers_index') }}">Buyers</a>
+                {% endif %}
+                {% if is_granted('ROLE_SEO_MANAGER') %}
+                    <a class="admin-nav__link{% if app.request.get('_route') starts with 'admin_seo' %} admin-nav__link--active{% endif %}" href="{{ path('admin_seo_global') }}">SEO</a>
+                {% endif %}
+                {% if is_granted('ROLE_SUPER_ADMIN') %}
+                    <span class="admin-nav__section">System</span>
+                    <a class="admin-nav__link{% if app.request.get('_route') == 'admin_settings_cloudflare_r2' %} admin-nav__link--active{% endif %}" href="{{ path('admin_settings_cloudflare_r2') }}">Cloudflare R2</a>
+                    <a class="admin-nav__link{% if app.request.get('_route') == 'admin_system' %} admin-nav__link--active{% endif %}" href="{{ path('admin_system') }}">System</a>
+                {% endif %}
+            </nav>
+        </aside>
+        <div class="admin-main">
+            <header class="admin-header">
+                <div class="admin-header__user">
+                    {% if is_granted('ROLE_CONTENT_MANAGER') %}
+                        <button type="button" class="admin-header__media admin-header__media--button" data-media-open-library>Media</button>
+                    {% endif %}
+                    <span class="admin-header__email">{{ app.user.userIdentifier }}</span>
+                    <a class="admin-header__logout" href="{{ path('admin_logout') }}">Log out</a>
+                </div>
+            </header>
+            <main class="admin-content">
+                {% for label, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="admin-flash admin-flash--{{ label }}">{{ message }}</div>
+                    {% endfor %}
+                {% endfor %}
+                {% block body %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <meta name="csrf-media" content="{{ csrf_token('media_api') }}">
+    {% include 'admin/media/_picker_modal.html.twig' %}
+{% else %}
+    {% block body_public %}{% endblock %}
+{% endif %}
+{% block scripts %}
+    {% if app.user %}
+        <script src="{{ asset('js/media-manager.js') }}" defer></script>
+    {% endif %}
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,57 @@
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+    app.secret_fallback: '%env(APP_SECRET)%'
+    media.storage_dir: '%env(resolve:MEDIA_STORAGE_DIR)%'
+    media.public_base_url: '%env(MEDIA_PUBLIC_BASE_URL)%'
+    env(MEDIA_MAX_UPLOAD_BYTES): '5242880'
+    media.max_upload_bytes: '%env(int:MEDIA_MAX_UPLOAD_BYTES)%'
+    env(KEY_ENCRYPTION_SECRET): 'dev-key-encryption-secret-change-me'
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Service\Media\LocalMediaStorage:
+        arguments:
+            $storageDir: '%media.storage_dir%'
+
+    App\Service\Media\MediaStorageInterface: '@App\Service\Media\CloudflareR2MediaStorage'
+
+    App\Service\Media\MediaPublicUrlBuilder:
+        arguments:
+            $fallbackPublicBaseUrl: '%media.public_base_url%'
+
+    App\Service\Media\StoredMediaUrlResolver:
+        arguments:
+            $fallbackPublicBaseUrl: '%media.public_base_url%'
+
+    App\Service\Media\MediaUploader:
+        arguments:
+            $maxUploadBytes: '%media.max_upload_bytes%'
+
+    App\Service\Cms\SettingValueProtector:
+        arguments:
+            $encryptionKeyMaterial: '%env(string:default:app.secret_fallback:SETTING_ENCRYPTION_KEY)%'
+
+    Marketplace\Persistence\Cms\InlineSvgSanitizer: ~
+
+    Marketplace\Persistence\Inventory\DigitalKeyEncryption:
+        arguments:
+            $encryptionSecret: '%env(KEY_ENCRYPTION_SECRET)%'
+
+    Marketplace\Persistence\Inventory\DigitalKeyStockCounter: ~

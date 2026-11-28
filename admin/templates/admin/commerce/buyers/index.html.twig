@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Buyers — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Buyers</h1>
+    <p class="admin-page-lead">Read-only list of storefront accounts ({{ total }} total). Passwords are never exposed.</p>
+
+    <section class="admin-card">
+        {% if buyers is empty %}
+            <p class="admin-text-muted">No buyers registered yet.</p>
+        {% else %}
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Email</th>
+                        <th scope="col">Registered</th>
+                        <th scope="col">Buyer ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for buyer in buyers %}
+                        <tr>
+                            <td>{{ buyer.email }}</td>
+                            <td>{{ buyer.createdAt|date('Y-m-d H:i') }}</td>
+                            <td><code>{{ buyer.id }}</code></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

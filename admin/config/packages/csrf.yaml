@@ -1,0 +1,5 @@
+# Session-backed CSRF for Twig forms (no Asset Mapper / Stimulus on the login page).
+framework:
+    form:
+        csrf_protection:
+            token_id: submit

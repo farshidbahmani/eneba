@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">{{ title }}</h1>
+    <p class="admin-page-lead"><a href="{{ path('admin_homepage_banners_index') }}">← Back to banner list</a></p>
+
+    {{ form_start(form, { attr: { class: 'admin-form admin-form-card admin-form--wide' } }) }}
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Images</h2>
+            <p class="admin-text-muted">Both images are required. Pick assets from the media library; URLs are served via your CDN configuration.</p>
+            <div class="admin-banner-dual-preview">
+                <div class="admin-banner-preview-block">
+                    <h3 class="admin-banner-preview-block__label">Collapsed preview</h3>
+                    {% if collapsedPreview %}
+                        <img class="admin-banner-preview admin-banner-preview--collapsed" src="{{ collapsedPreview }}" alt="" width="120" height="240" loading="lazy" decoding="async">
+                    {% else %}
+                        <p class="admin-text-muted">No collapsed image selected yet.</p>
+                    {% endif %}
+                    {{ form_row(form.collapsedImageMedia) }}
+                </div>
+                <div class="admin-banner-preview-block">
+                    <h3 class="admin-banner-preview-block__label">Expanded preview</h3>
+                    {% if expandedPreview %}
+                        <img class="admin-banner-preview admin-banner-preview--expanded" src="{{ expandedPreview }}" alt="" width="320" height="120" loading="lazy" decoding="async">
+                    {% else %}
+                        <p class="admin-text-muted">No expanded image selected yet.</p>
+                    {% endif %}
+                    {{ form_row(form.expandedImageMedia) }}
+                </div>
+            </div>
+        </section>
+        <section class="admin-form-section">
+            <h2 class="admin-form-section__title">Link &amp; placement</h2>
+            {{ form_row(form.href) }}
+            {{ form_row(form.headline) }}
+            {% if form.sortOrder is defined %}
+                {{ form_row(form.sortOrder) }}
+            {% endif %}
+            {{ form_row(form.visible) }}
+        </section>
+        {% include 'admin/_form_actions.html.twig' with { submit_label: isCreate ? 'Create banner' : 'Save banner' } %}
+    {{ form_end(form) }}
+{% endblock %}

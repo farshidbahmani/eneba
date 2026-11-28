@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ heading }} — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">{{ heading }}</h1>
+    <p class="admin-page-lead">Product ID <code>{{ product.id.toRfc4122 }}</code></p>
+
+    {% if thumbnailPreview %}
+        <p><img class="admin-thumb" src="{{ thumbnailPreview }}" alt="" width="80" height="80" loading="lazy" decoding="async"></p>
+    {% endif %}
+
+    {{ form_start(form, { attr: { class: 'admin-form' } }) }}
+        <fieldset class="admin-form__section">
+            <legend class="admin-form__legend">Details</legend>
+            {{ form_row(form.title) }}
+            {{ form_row(form.description) }}
+            {{ form_row(form.productType) }}
+            {{ form_row(form.platform) }}
+            {{ form_row(form.region) }}
+            {{ form_row(form.genre) }}
+            {{ form_row(form.releaseDate) }}
+            {{ form_row(form.publisher) }}
+            {{ form_row(form.developer) }}
+        </fieldset>
+
+        <fieldset class="admin-form__section">
+            <legend class="admin-form__legend">Media</legend>
+            {{ form_row(form.thumbnailUrl) }}
+            {{ form_row(form.fullCoverUrl) }}
+        </fieldset>
+
+        <fieldset class="admin-form__section">
+            <legend class="admin-form__legend">Merchandising</legend>
+            {{ form_row(form.salesCount) }}
+            {{ form_row(form.isDeal) }}
+            {{ form_row(form.referencePriceCents) }}
+        </fieldset>
+
+        <fieldset class="admin-form__section">
+            <legend class="admin-form__legend">Seller offers</legend>
+            {{ form_row(form.offers) }}
+        </fieldset>
+
+        <button type="submit" class="admin-btn admin-btn--primary">Save product</button>
+        <a class="admin-btn" href="{{ path('admin_catalog_products_index') }}">Back to list</a>
+    {{ form_end(form) }}
+
+    {% if product.title %}
+        <form method="post" action="{{ path('admin_catalog_products_delete', { id: product.id }) }}" class="admin-inline-form" style="margin-top:1rem;" onsubmit="return confirm('Delete this product and all offers?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id.toRfc4122) }}">
+            <button type="submit" class="admin-btn admin-btn--danger">Delete product</button>
+        </form>
+    {% endif %}
+{% endblock %}

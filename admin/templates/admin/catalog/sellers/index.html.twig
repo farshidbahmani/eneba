@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sellers — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Sellers</h1>
+    <p class="admin-page-lead">Distinct seller names used on offers across the catalog. Edit names on each product’s offer rows.</p>
+    <p>
+        <a class="admin-btn" href="{{ path('admin_catalog_products_index') }}">Products</a>
+        <a class="admin-btn" href="{{ path('admin_catalog_offers_index') }}">Offers</a>
+    </p>
+
+    <section class="admin-card">
+        {% if sellers is empty %}
+            <p class="admin-text-muted">No offers yet. Add a product with at least one seller offer.</p>
+        {% else %}
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Seller name</th>
+                        <th scope="col">Offers</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for seller in sellers %}
+                        <tr>
+                            <td>{{ seller.name }}</td>
+                            <td>{{ seller.offerCount }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

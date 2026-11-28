@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info:
+  title: Payment API (MVP)
+  version: 0.1.0
+  description: |
+    Stripe Checkout Session create (idempotent per order) — hosted Checkout page.
+    No payment-status polling or public refund APIs in MVP.
+
+servers:
+  - url: https://api.example.test
+    description: Placeholder origin for examples (ADR-0179)
+
+paths:
+  /api/v1/orders/{orderId}/checkout-sessions:
+    post:
+      operationId: payment_checkout_sessions_create
+      summary: Create or return Stripe Checkout Session for order
+      description: |
+        **`pending_payment` orders only** (ADR-0028).
+        Idempotent per **`orderId`**. Buyer-scoped (ADR-0044).
+        Returns hosted Checkout URL for browser redirect.
+      parameters:
+        - $ref: './_components.yaml#/components/parameters/CsrfHeader'
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            $ref: './_components.yaml#/components/schemas/UuidV4'
+      responses:
+        '200':
+          description: Checkout Session ready for redirect.
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/CheckoutSessionCreateResponse'
+        '403':
+          $ref: './_components.yaml#/components/responses/ProblemCsrfForbidden'
+        '404':
+          $ref: './_components.yaml#/components/responses/ProblemNotFound'
+        '409':
+          description: Order not payable (e.g. not pending_payment).
+          content:
+            application/problem+json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/Problem'
+        '422':
+          $ref: './_components.yaml#/components/responses/ProblemInvalidUuid'
+        '401':
+          $ref: './_components.yaml#/components/responses/ProblemAuthFailed'
+      tags: [Payment]
+
+tags:
+  - name: Payment
+    description: Stripe Hosted Checkout (ADR-0112).

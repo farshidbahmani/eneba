@@ -1,0 +1,33 @@
+name: API contract bundle
+
+on:
+  pull_request:
+    paths:
+      - 'docs/api/**'
+      - '.github/workflows/api-contract-bundle.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/api/**'
+      - '.github/workflows/api-contract-bundle.yml'
+
+jobs:
+  redocly-bundle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: docs/api/package-lock.json
+      - run: npm ci
+      - run: npm run verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openapi-bundled
+          path: docs/api/dist/openapi.bundled.yaml
+          if-no-files-found: error

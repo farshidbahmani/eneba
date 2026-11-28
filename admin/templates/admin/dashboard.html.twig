@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Dashboard</h1>
+    <p class="admin-page-lead">Storefront and commerce operations overview.</p>
+
+    <div class="admin-stat-grid">
+        <article class="admin-stat-card">
+            <h2 class="admin-stat-card__label">Navigation items</h2>
+            <p class="admin-stat-card__value">{{ stats.navigation }}</p>
+        </article>
+        <article class="admin-stat-card">
+            <h2 class="admin-stat-card__label">Footer columns</h2>
+            <p class="admin-stat-card__value">{{ stats.footer_columns }}</p>
+        </article>
+        <article class="admin-stat-card">
+            <h2 class="admin-stat-card__label">Homepage sections</h2>
+            <p class="admin-stat-card__value">{{ stats.homepage_sections }}</p>
+        </article>
+        {% if stats.orders is defined %}
+            <article class="admin-stat-card">
+                <h2 class="admin-stat-card__label">Orders</h2>
+                <p class="admin-stat-card__value">{{ stats.orders }}</p>
+            </article>
+        {% endif %}
+    </div>
+
+    <section class="admin-card">
+        <h2 class="admin-card__title">Quick links</h2>
+        <ul class="admin-link-list">
+            {% if is_granted('ROLE_CONTENT_MANAGER') %}
+                <li><a href="{{ path('admin_site_settings') }}">Website settings</a></li>
+                <li><a href="{{ path('admin_media_index') }}">Media library</a></li>
+                <li><a href="{{ path('admin_navigation_index') }}">Header navigation</a></li>
+                <li><a href="{{ path('admin_footer_index') }}">Footer</a></li>
+                <li><a href="{{ path('admin_homepage_banners_index') }}">Homepage banners</a></li>
+                <li><a href="{{ path('admin_catalog_products_index') }}">Products</a></li>
+            {% endif %}
+            {% if is_granted('ROLE_SEO_MANAGER') %}
+                <li><a href="{{ path('admin_seo_global') }}">Global SEO</a></li>
+                <li><a href="{{ path('admin_seo_pages') }}">Per-page SEO</a></li>
+            {% endif %}
+            {% if is_granted('ROLE_ADMIN') %}
+                <li><a href="{{ path('admin_commerce_inventory_index') }}">Digital inventory</a></li>
+                <li><a href="{{ path('admin_commerce_orders_index') }}">Orders</a></li>
+                <li><a href="{{ path('admin_commerce_buyers_index') }}">Buyers</a></li>
+            {% endif %}
+        </ul>
+    </section>
+{% endblock %}

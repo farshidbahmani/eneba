@@ -1,0 +1,209 @@
+.product-card {
+  flex: 0 0 var(--rail-card-width, 204px);
+  display: flex;
+  flex-direction: column;
+  width: var(--rail-card-width, 204px);
+  background: #14122b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  overflow: hidden;
+  color: #fff;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.product-card:hover,
+.product-card:focus-within {
+  border-color: #3ad7e6;
+  box-shadow: 0 0 0 1px #3ad7e6;
+}
+
+.product-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: #0b0918;
+}
+
+.product-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-card__face {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  min-width: 3.4rem;
+  padding: 0.55rem 0.7rem 0.7rem;
+  border-bottom-left-radius: 18px;
+  background: #fff;
+  color: #6a35e8;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+
+.product-card__cashback-pill {
+  position: absolute;
+  left: 0.45rem;
+  bottom: 1.85rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.18rem 0.45rem 0.18rem 0.28rem;
+  border-radius: 999px;
+  background: #6dffe4;
+  color: #07352c;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.product-card__cashback-pill svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.product-card__platform {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.7rem;
+  padding: 0.28rem 0.5rem;
+  background: rgba(8, 6, 22, 0.78);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.product-card__platform span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-card__platform-icon {
+  flex: 0 0 auto;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.product-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.7rem 0.75rem 0.8rem;
+  background: #14122b;
+}
+
+.product-card__title {
+  margin: 0;
+  min-height: 2.4em;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.product-card__title a {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.product-card__region {
+  margin: 0.1rem 0 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.product-card__region--global {
+  color: #3ee6b4;
+}
+
+.product-card__region--restricted {
+  color: #ff6d86;
+}
+
+.product-card__compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0.15rem 0 0;
+  min-height: 1rem;
+}
+
+.product-card__from,
+.product-card__from-label {
+  color: #a7adbd;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.product-card__from {
+  text-decoration: line-through;
+}
+
+.product-card__discount {
+  color: #3ee6b4;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.product-card__price {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.05rem 0 0;
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.product-card__price-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.62rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.product-card__cashback {
+  margin: 0.1rem 0 0;
+  color: #3ee6b4;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}

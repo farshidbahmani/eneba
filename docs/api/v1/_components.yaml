@@ -1,0 +1,1073 @@
+openapi: 3.1.0
+info:
+  title: Shared API components (MVP)
+  version: 0.1.0
+  description: |
+    Reusable schemas for modular v1 OpenAPI modules (ADR-0087).
+    Context modules reference via relative `$ref: ./_components.yaml#/components/...`.
+
+components:
+  schemas:
+    UuidV4:
+      type: string
+      format: uuid
+      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+      description: RFC 4122 UUID version 4 (ADR-0166).
+
+    MoneyCents:
+      type: integer
+      minimum: 0
+      description: Amount in EUR cents (ADR-0115).
+
+    Platform:
+      type: string
+      enum: [pc, ps5, xbox-series, switch]
+
+    Region:
+      type: string
+      enum: [global, eu, us]
+
+    Genre:
+      type: string
+      enum: [action, rpg, strategy, sports, adventure]
+
+    ProductListSort:
+      type: string
+      enum: [price_asc, price_desc, name_asc]
+
+    OfferAvailability:
+      type: string
+      enum: [in_stock, out_of_stock, inactive]
+      description: PDP offer signal (ADR-0125); inactive excluded from public PDP (ADR-0147).
+
+    PaginatedMeta:
+      type: object
+      required: [total, limit, offset]
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+        offset:
+          type: integer
+          minimum: 0
+
+    ProductCard:
+      type: object
+      required:
+        - productId
+        - title
+        - thumbnailUrl
+        - listingPriceCents
+        - platform
+        - region
+        - isDeal
+      properties:
+        productId:
+          $ref: '#/components/schemas/UuidV4'
+        title:
+          type: string
+        thumbnailUrl:
+          type: string
+          format: uri
+        listingPriceCents:
+          $ref: '#/components/schemas/MoneyCents'
+        platform:
+          $ref: '#/components/schemas/Platform'
+        region:
+          $ref: '#/components/schemas/Region'
+        isDeal:
+          type: boolean
+        referencePriceCents:
+          $ref: '#/components/schemas/MoneyCents'
+
+    ProductCardListResponse:
+      allOf:
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/ProductCard'
+        - $ref: '#/components/schemas/PaginatedMeta'
+
+    ProductOffer:
+      type: object
+      required: [offerId, sellerName, priceCents, availability]
+      properties:
+        offerId:
+          $ref: '#/components/schemas/UuidV4'
+        sellerName:
+          type: string
+        priceCents:
+          $ref: '#/components/schemas/MoneyCents'
+        availability:
+          $ref: '#/components/schemas/OfferAvailability'
+
+    ProductDetail:
+      type: object
+      required:
+        - productId
+        - title
+        - platform
+        - region
+        - genre
+        - description
+        - thumbnailUrl
+        - fullCoverUrl
+        - releaseDate
+        - publisher
+      properties:
+        productId:
+          $ref: '#/components/schemas/UuidV4'
+        title:
+          type: string
+        platform:
+          $ref: '#/components/schemas/Platform'
+        region:
+          $ref: '#/components/schemas/Region'
+        genre:
+          $ref: '#/components/schemas/Genre'
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+          format: uri
+        fullCoverUrl:
+          type: string
+          format: uri
+        releaseDate:
+          type: string
+          format: date
+        publisher:
+          type: string
+        developer:
+          type: string
+
+    ProductDetailResponse:
+      type: object
+      required: [product, offers]
+      properties:
+        product:
+          $ref: '#/components/schemas/ProductDetail'
+        offers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductOffer'
+
+    CategoryShortcut:
+      type: object
+      required: [genre, label]
+      properties:
+        genre:
+          $ref: '#/components/schemas/Genre'
+        label:
+          type: string
+          minLength: 1
+
+    NavigationLinkKind:
+      type: string
+      enum: [spa_route, category_menu, listing_filter, external]
+      description: |
+        spa_route — internal SPA path; listing_filter — store listing query (ADR-0200);
+        category_menu — nested nav grouping (ADR-0200); external — absolute http(s) URL (new tab).
+
+    NavigationItem:
+      type: object
+      required: [id, label, sortOrder, linkKind]
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV4'
+        label:
+          type: string
+          minLength: 1
+        sortOrder:
+          type: integer
+          minimum: 0
+        linkKind:
+          $ref: '#/components/schemas/NavigationLinkKind'
+        href:
+          type: string
+          description: |
+            Same-origin relative path (ADR-0130). Required for spa_route and listing_filter;
+            optional for category_menu parents that only expand children (ADR-0200).
+            Full URL for external.
+        openInNewTab:
+          type: boolean
+          description: When true, the storefront opens the link in a new tab (external links).
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/NavigationItem'
+
+    FooterLinkKind:
+      type: string
+      enum: [spa_route, listing_filter, link_group, external]
+
+    FooterLink:
+      type: object
+      required: [id, label, sortOrder, linkKind]
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV4'
+        label:
+          type: string
+          minLength: 1
+        href:
+          type: string
+          description: Internal path or external URL depending on linkKind.
+        sortOrder:
+          type: integer
+          minimum: 0
+        linkKind:
+          $ref: '#/components/schemas/FooterLinkKind'
+        openInNewTab:
+          type: boolean
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/FooterLink'
+
+    FooterColumn:
+      type: object
+      required: [id, sortOrder, links]
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV4'
+        title:
+          type: string
+        sortOrder:
+          type: integer
+          minimum: 0
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/FooterLink'
+
+    FooterBranding:
+      type: object
+      properties:
+        logoUrl:
+          type: string
+          format: uri
+        copyrightText:
+          type: string
+
+    FooterSocialLink:
+      type: object
+      required: [id, label, href, sortOrder]
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV4'
+        label:
+          type: string
+        href:
+          type: string
+          format: uri
+        sortOrder:
+          type: integer
+          minimum: 0
+        iconUrl:
+          type: string
+          format: uri
+        openInNewTab:
+          type: boolean
+
+    StorefrontFooter:
+      type: object
+      required: [columns]
+      properties:
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/FooterColumn'
+        branding:
+          $ref: '#/components/schemas/FooterBranding'
+        socialLinks:
+          type: array
+          items:
+            $ref: '#/components/schemas/FooterSocialLink'
+
+    StorefrontShellResponse:
+      type: object
+      required: [revision, navigation, footer]
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+          description: Increments when admin changes navigation or footer; clients poll /storefront/shell/revision for live updates.
+        navigation:
+          type: array
+          items:
+            $ref: '#/components/schemas/NavigationItem'
+        footer:
+          $ref: '#/components/schemas/StorefrontFooter'
+
+    StorefrontSeoMeta:
+      type: object
+      required: [defaultMetaTitle]
+      properties:
+        defaultMetaTitle:
+          type: string
+        defaultMetaDescription:
+          type: string
+        defaultKeywords:
+          type: string
+        ogTitle:
+          type: string
+        ogDescription:
+          type: string
+        ogImageUrl:
+          type: string
+          format: uri
+        twitterCard:
+          type: string
+        twitterTitle:
+          type: string
+        twitterDescription:
+          type: string
+        canonicalBaseUrl:
+          type: string
+          format: uri
+        robotsDirective:
+          type: string
+
+    StorefrontPageSeo:
+      type: object
+      required: [pathPattern]
+      properties:
+        pathPattern:
+          type: string
+        metaTitle:
+          type: string
+        metaDescription:
+          type: string
+        keywords:
+          type: string
+        robotsDirective:
+          type: string
+
+    StorefrontMetaResponse:
+      type: object
+      required: [websiteName, defaultLocale, supportedLocales, defaultCurrency, socialLinks, seo, pageSeo]
+      properties:
+        websiteName:
+          type: string
+        websiteTagline:
+          type: string
+        logoUrl:
+          type: string
+          format: uri
+        faviconUrl:
+          type: string
+          format: uri
+        defaultLocale:
+          type: string
+        supportedLocales:
+          type: array
+          items:
+            type: string
+        defaultCurrency:
+          type: string
+        contactEmail:
+          type: string
+          format: email
+        socialLinks:
+          type: object
+          additionalProperties:
+            type: string
+        copyrightText:
+          type: string
+        seo:
+          $ref: '#/components/schemas/StorefrontSeoMeta'
+        pageSeo:
+          type: array
+          items:
+            $ref: '#/components/schemas/StorefrontPageSeo'
+
+    HomepageSectionType:
+      type: string
+      enum: [banner, product_rail, category_shortcuts]
+
+    HomepageBannerSlide:
+      type: object
+      required: [id, sortOrder, collapsedImageUrl, expandedImageUrl, href]
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV4'
+        sortOrder:
+          type: integer
+          minimum: 0
+        collapsedImageUrl:
+          type: string
+          format: uri
+          description: Image for the collapsed (~200px) panel state.
+        expandedImageUrl:
+          type: string
+          format: uri
+          description: Image for the expanded (~1500px) active panel state.
+        href:
+          type: string
+          description: Destination URL — same-origin relative path (ADR-0130, ADR-0200).
+        headline:
+          type: string
+          minLength: 1
+        subheadline:
+          type: string
+        ctaLabel:
+          type: string
+          minLength: 1
+
+    HomepageBannerSectionContent:
+      type: object
+      required: [banners]
+      properties:
+        banners:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            $ref: '#/components/schemas/HomepageBannerSlide'
+
+    HomepageProductRailSectionContent:
+      type: object
+      required: [collectionSlug, items]
+      properties:
+        collectionSlug:
+          type: string
+          minLength: 1
+          description: |
+            Database-backed collection identifier (e.g. best-sellers, deals, featured) — ADR-0200.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductCard'
+
+    HomepageCategoryShortcutsSectionContent:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryShortcut'
+
+    HomepageSection:
+      type: object
+      required: [id, type, sortOrder, content]
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV4'
+        type:
+          $ref: '#/components/schemas/HomepageSectionType'
+        title:
+          type:
+            - string
+            - 'null'
+        sortOrder:
+          type: integer
+          minimum: 0
+        content:
+          oneOf:
+            - $ref: '#/components/schemas/HomepageBannerSectionContent'
+            - $ref: '#/components/schemas/HomepageProductRailSectionContent'
+            - $ref: '#/components/schemas/HomepageCategoryShortcutsSectionContent'
+          description: |
+            Shape MUST match section type (banner → banners; product_rail → collectionSlug + items;
+            category_shortcuts → items) — ADR-0200.
+
+    HomepageCategoryNavIcon:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [image, svg]
+        imageUrl:
+          type: string
+          format: uri
+        svgMarkup:
+          type: string
+          minLength: 1
+      oneOf:
+        - type: object
+          required: [type, imageUrl]
+          properties:
+            type:
+              const: image
+            imageUrl:
+              type: string
+              format: uri
+        - type: object
+          required: [type, svgMarkup]
+          properties:
+            type:
+              const: svg
+            svgMarkup:
+              type: string
+              minLength: 1
+
+    HomepageCategoryNavItem:
+      type: object
+      required: [id, label, icon, href, linkKind, sortOrder]
+      properties:
+        id:
+          $ref: '#/components/schemas/UuidV4'
+        label:
+          type: string
+          minLength: 1
+        icon:
+          $ref: '#/components/schemas/HomepageCategoryNavIcon'
+        href:
+          type: string
+        linkKind:
+          $ref: '#/components/schemas/NavigationLinkKind'
+        sortOrder:
+          type: integer
+          minimum: 0
+        openInNewTab:
+          type: boolean
+
+    HomepageCategoryNavigation:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/HomepageCategoryNavItem'
+
+    HomepageResponse:
+      type: object
+      required: [sections]
+      properties:
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomepageSection'
+        categoryNavigation:
+          $ref: '#/components/schemas/HomepageCategoryNavigation'
+
+    Problem:
+      type: object
+      required: [type, title, status, detail]
+      properties:
+        type:
+          type: string
+          description: Relative path in contract; absolute URI at runtime (ADR-0086).
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri
+
+    ValidationError:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+
+    ValidationProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          properties:
+            errors:
+              type: array
+              items:
+                $ref: '#/components/schemas/ValidationError'
+
+    AuthEmail:
+      type: string
+      format: email
+      maxLength: 320
+
+    AuthPassword:
+      type: string
+      minLength: 12
+      maxLength: 72
+      description: Plaintext on wire over HTTPS only (ADR-0039).
+
+    AuthCredentialsRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          $ref: '#/components/schemas/AuthEmail'
+        password:
+          $ref: '#/components/schemas/AuthPassword'
+
+    AuthPasswordResetRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email:
+          $ref: '#/components/schemas/AuthEmail'
+
+    AuthPasswordResetConfirmRequest:
+      type: object
+      additionalProperties: false
+      required: [token, password]
+      properties:
+        token:
+          type: string
+          minLength: 1
+          description: Raw token from reset link (ADR-0042); never logged or returned.
+        password:
+          $ref: '#/components/schemas/AuthPassword'
+
+    AuthBuyerResponse:
+      type: object
+      additionalProperties: false
+      required: [buyerId, email]
+      properties:
+        buyerId:
+          $ref: '#/components/schemas/UuidV4'
+        email:
+          $ref: '#/components/schemas/AuthEmail'
+
+    CsrfTokenResponse:
+      type: object
+      additionalProperties: false
+      required: [csrfToken]
+      properties:
+        csrfToken:
+          type: string
+          description: Send on state-changing requests per ADR-0043 (header name OPEN).
+
+    CheckoutConflict:
+      type: object
+      required: [offerId, field]
+      properties:
+        offerId:
+          $ref: '#/components/schemas/UuidV4'
+        field:
+          type: string
+          enum: [unitPriceCents, lineTotalCents, availability, quantity]
+        expectedCents:
+          $ref: '#/components/schemas/MoneyCents'
+        actualCents:
+          $ref: '#/components/schemas/MoneyCents'
+
+    OrderStatus:
+      type: string
+      enum:
+        - pending_payment
+        - fulfilled
+        - payment_failed
+        - cancelled
+        - expired
+        - inventory_conflict
+        - fulfillment_failed
+
+    PaymentStatus:
+      type: string
+      enum: [pending, succeeded, failed, cancelled]
+
+    FulfillmentStatus:
+      type: string
+      enum: [pending, fulfilled, failed, not_applicable]
+
+    OrderSummary:
+      type: object
+      required: [orderId, placedAt, status, totalCents, lineCount]
+      properties:
+        orderId:
+          $ref: '#/components/schemas/UuidV4'
+        placedAt:
+          type: string
+          format: date-time
+          description: UTC instant with Z suffix (ADR-0078).
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        totalCents:
+          $ref: '#/components/schemas/MoneyCents'
+        lineCount:
+          type: integer
+          minimum: 0
+
+    OrderSummaryListResponse:
+      allOf:
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/OrderSummary'
+        - $ref: '#/components/schemas/PaginatedMeta'
+
+    CartLine:
+      type: object
+      required: [offerId, quantity, unitPriceCents, lineTotalCents]
+      properties:
+        offerId:
+          $ref: '#/components/schemas/UuidV4'
+        productId:
+          $ref: '#/components/schemas/UuidV4'
+        productTitle:
+          type: string
+        sellerName:
+          type: string
+        thumbnailUrl:
+          type: string
+          format: uri
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 5
+        unitPriceCents:
+          $ref: '#/components/schemas/MoneyCents'
+        lineTotalCents:
+          $ref: '#/components/schemas/MoneyCents'
+
+    CartResponse:
+      type: object
+      required: [lines, subtotalCents]
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLine'
+        subtotalCents:
+          $ref: '#/components/schemas/MoneyCents'
+
+    CartLineCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [offerId, quantity]
+      properties:
+        offerId:
+          $ref: '#/components/schemas/UuidV4'
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 5
+
+    CartLinePatchRequest:
+      type: object
+      additionalProperties: false
+      required: [quantity]
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 5
+
+    CheckoutReviewLine:
+      type: object
+      required:
+        - offerId
+        - productId
+        - productTitle
+        - quantity
+        - unitPriceCents
+        - lineTotalCents
+      properties:
+        offerId:
+          $ref: '#/components/schemas/UuidV4'
+        productId:
+          $ref: '#/components/schemas/UuidV4'
+        productTitle:
+          type: string
+        thumbnailUrl:
+          type: string
+          format: uri
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 5
+        unitPriceCents:
+          $ref: '#/components/schemas/MoneyCents'
+        lineTotalCents:
+          $ref: '#/components/schemas/MoneyCents'
+
+    CheckoutReviewResponse:
+      type: object
+      required: [reviewId, expiresAt, lines, subtotalCents, totalCents]
+      properties:
+        reviewId:
+          $ref: '#/components/schemas/UuidV4'
+        expiresAt:
+          type: string
+          format: date-time
+        snapshotHash:
+          type: string
+          description: Opaque snapshot fingerprint (algorithm OPEN — ADR-0025).
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckoutReviewLine'
+        subtotalCents:
+          $ref: '#/components/schemas/MoneyCents'
+        totalCents:
+          $ref: '#/components/schemas/MoneyCents'
+
+    CheckoutCommitResponse:
+      type: object
+      required: [orderId, status, totalCents]
+      properties:
+        orderId:
+          $ref: '#/components/schemas/UuidV4'
+        status:
+          type: string
+          enum: [pending_payment]
+          description: Initial status after commit (ADR-0094, ADR-0028).
+        totalCents:
+          $ref: '#/components/schemas/MoneyCents'
+
+    CheckoutSessionCreateResponse:
+      type: object
+      additionalProperties: false
+      required: [checkoutSessionId, checkoutUrl]
+      properties:
+        checkoutSessionId:
+          type: string
+          description: Stripe Checkout Session id.
+        checkoutUrl:
+          type: string
+          format: uri
+          description: Hosted Checkout URL for browser redirect (Stripe Test Mode ADR-0007).
+
+    HealthStatusResponse:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+          description: Minimal liveness/readiness payload (ADR-0073).
+
+    CheckoutReviewDriftProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          properties:
+            checkoutConflicts:
+              type: array
+              items:
+                $ref: '#/components/schemas/CheckoutConflict'
+
+    OrderLine:
+      type: object
+      required:
+        - orderLineId
+        - productId
+        - productTitle
+        - platform
+        - region
+        - genre
+        - sellerName
+        - offerId
+        - thumbnailUrl
+        - quantity
+        - unitPriceCents
+        - lineTotalCents
+      properties:
+        orderLineId:
+          $ref: '#/components/schemas/UuidV4'
+        productId:
+          $ref: '#/components/schemas/UuidV4'
+        productTitle:
+          type: string
+        platform:
+          $ref: '#/components/schemas/Platform'
+        region:
+          $ref: '#/components/schemas/Region'
+        genre:
+          $ref: '#/components/schemas/Genre'
+        sellerName:
+          type: string
+        offerId:
+          $ref: '#/components/schemas/UuidV4'
+        thumbnailUrl:
+          type: string
+          format: uri
+        quantity:
+          type: integer
+          minimum: 1
+        unitPriceCents:
+          $ref: '#/components/schemas/MoneyCents'
+        lineTotalCents:
+          $ref: '#/components/schemas/MoneyCents'
+        keys:
+          type: array
+          items:
+            type: string
+          description: Present only when order fulfilled (ADR-0159); omit otherwise.
+
+    OrderDetail:
+      type: object
+      required:
+        - orderId
+        - placedAt
+        - status
+        - totalCents
+        - paymentStatus
+        - fulfillmentStatus
+      properties:
+        orderId:
+          $ref: '#/components/schemas/UuidV4'
+        placedAt:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        totalCents:
+          $ref: '#/components/schemas/MoneyCents'
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        fulfillmentStatus:
+          $ref: '#/components/schemas/FulfillmentStatus'
+
+    OrderDetailResponse:
+      type: object
+      additionalProperties: false
+      required: [order, lines]
+      properties:
+        order:
+          $ref: '#/components/schemas/OrderDetail'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+
+  responses:
+    ProblemNotFound:
+      description: Resource not found (ADR-0172).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: /problems/not-found
+            title: Resource not found
+            status: 404
+            detail: The requested resource does not exist.
+
+    ProblemInvalidUuid:
+      description: Malformed UUID (ADR-0153).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblem'
+          example:
+            type: /problems/validation/invalid-uuid
+            title: Malformed UUID
+            status: 422
+            detail: The supplied identifier is not a valid UUID v4.
+
+    ProblemDiscoveryInvalidFilter:
+      description: Invalid listing filter or sort (ADR-0139).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblem'
+          example:
+            type: /problems/discovery/invalid-filter
+            title: Invalid product listing filter or sort
+            status: 422
+            detail: One or more filter values are invalid.
+
+    ProblemDiscoveryInvalidQuery:
+      description: Invalid search query (ADR-0139).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblem'
+          example:
+            type: /problems/discovery/invalid-query
+            title: Invalid discovery search query
+            status: 422
+            detail: The search query parameter q is invalid.
+
+    ProblemPaginationInvalidQuery:
+      description: Invalid limit or offset (ADR-0139).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblem'
+          example:
+            type: /problems/pagination/invalid-query
+            title: Invalid pagination parameters
+            status: 422
+            detail: limit or offset is invalid.
+
+    ProblemCsrfForbidden:
+      description: Missing or invalid CSRF token (ADR-0043, ADR-0055).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: /problems/security/csrf-invalid
+            title: CSRF validation failed
+            status: 403
+            detail: The CSRF token is missing or invalid.
+
+    ProblemAuthFailed:
+      description: Generic login failure (ADR-0039).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: /problems/identity/auth-failed
+            title: Authentication failed
+            status: 401
+            detail: Invalid email or password.
+
+    ProblemCheckoutReviewDrift:
+      description: Review drift or expiry (ADR-0165).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/CheckoutReviewDriftProblem'
+          example:
+            type: /problems/order/review-drift
+            title: Checkout conflict
+            status: 409
+            detail: Cart terms changed since review.
+            checkoutConflicts:
+              - offerId: 550e8400-e29b-41d4-a716-446655440000
+                field: unitPriceCents
+                expectedCents: 1999
+                actualCents: 2499
+
+    ProblemCheckoutReviewConsumed:
+      description: Review already consumed (ADR-0165).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: /problems/order/review-consumed
+            title: Checkout review already used
+            status: 409
+            detail: Start a new checkout review.
+
+  parameters:
+    CsrfHeader:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: Session-bound CSRF token (ADR-0043); exact header name OPEN.
+      schema:
+        type: string
+        minLength: 1
+
+paths: {}

@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Homepage banners — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Homepage banners</h1>
+    <p class="admin-page-lead">
+        Manage hero panels for the interactive homepage strip. The storefront shows the first
+        <strong>{{ storefrontSlotCount }}</strong> enabled banners with complete image pairs (collapsed + expanded), ordered by display order.
+        Upload assets in the <a href="{{ path('admin_media_index') }}">media library</a>.
+    </p>
+    <p>
+        <a class="admin-btn admin-btn--primary" href="{{ path('admin_homepage_banners_new') }}">Add banner</a>
+    </p>
+
+    <section class="admin-card">
+        {% if slides is empty %}
+            <p class="admin-text-muted">No banners yet. Use <strong>Add banner</strong> to create homepage slides.</p>
+        {% else %}
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Order</th>
+                        <th scope="col">Headline / URL</th>
+                        <th scope="col">Previews</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for slide in slides %}
+                        <tr>
+                            <td>{{ slide.sortOrder }}</td>
+                            <td>
+                                {% if slide.headline %}
+                                    <strong>{{ slide.headline }}</strong><br>
+                                {% endif %}
+                                <code class="admin-code-inline">{{ slide.href }}</code>
+                            </td>
+                            <td class="admin-banner-previews-cell">
+                                {% set cid = slide.id.toRfc4122 %}
+                                {% set pv = previews[cid] ?? { collapsed: null, expanded: null } %}
+                                <div class="admin-banner-dual-preview admin-banner-dual-preview--compact">
+                                    {% if pv.collapsed %}
+                                        <img class="admin-banner-preview admin-banner-preview--collapsed" src="{{ pv.collapsed }}" alt="" width="48" height="96" loading="lazy" decoding="async">
+                                    {% endif %}
+                                    {% if pv.expanded %}
+                                        <img class="admin-banner-preview admin-banner-preview--expanded" src="{{ pv.expanded }}" alt="" width="96" height="48" loading="lazy" decoding="async">
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% set cid = slide.id.toRfc4122 %}
+                                {% if liveIds[cid] is defined %}
+                                    <span class="admin-badge">On homepage</span><br>
+                                {% endif %}
+                                {% if slide.visible %}
+                                    <span class="admin-badge">Enabled</span>
+                                {% else %}
+                                    <span class="admin-badge admin-badge--muted">Disabled</span>
+                                {% endif %}
+                            </td>
+                            <td class="admin-table__actions">
+                                <a class="admin-btn admin-btn--small" href="{{ path('admin_homepage_banners_edit', { id: slide.id }) }}">Edit</a>
+                                <form class="admin-inline-form" method="post" action="{{ path('admin_homepage_banners_delete', { id: slide.id }) }}" onsubmit="return confirm('Delete this banner?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ slide.id.toRfc4122) }}">
+                                    <button type="submit" class="admin-btn admin-btn--small admin-btn--danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Homepage category navigation — Marketplace Admin{% endblock %}
+
+{% block body %}
+    <h1 class="admin-page-title">Homepage category navigation</h1>
+    <p class="admin-page-lead">
+        Manage the horizontal icon bar shown below the homepage hero banner. Drag items to set display order.
+        Upload icons in the <a href="{{ path('admin_media_index') }}">media library</a>.
+    </p>
+    <p>
+        <a class="admin-btn admin-btn--primary" href="{{ path('admin_homepage_category_nav_new') }}">Add item</a>
+    </p>
+
+    <section class="admin-card">
+        {% if items is empty %}
+            <p class="admin-text-muted">No items yet. Add a category navigation item to show the bar on the storefront.</p>
+        {% else %}
+            <ul id="admin-homepage-category-nav-list"
+                class="admin-nav-tree__list admin-nav-tree__list--root"
+                data-reorder-url="{{ path('admin_homepage_category_nav_reorder') }}"
+                data-csrf="{{ csrf_token('homepage_category_nav_reorder') }}">
+                {% for item in items %}
+                    {% set iid = item.id.toRfc4122 %}
+                    {% set icon = iconPreviews[iid] ?? null %}
+                    <li class="admin-nav-tree__item" data-id="{{ iid }}">
+                        <span class="admin-nav-tree__row">
+                            <span class="admin-nav-tree__handle" aria-hidden="true" title="Drag to reorder">⋮⋮</span>
+                            {% if icon and icon.type == 'svg' and icon.svg %}
+                                <span class="admin-category-nav-icon-preview__svg admin-category-nav-icon-preview__svg--thumb" aria-hidden="true">{{ icon.svg|raw }}</span>
+                            {% elseif icon and icon.type == 'image' and icon.url %}
+                                <img class="admin-thumb" src="{{ icon.url }}" alt="" width="40" height="40" loading="lazy" decoding="async">
+                            {% else %}
+                                <span class="admin-text-muted" style="width:40px;text-align:center;">—</span>
+                            {% endif %}
+                            <span class="admin-nav-tree__label">
+                                {{ item.label }}
+                                {% if not item.visible %}<span class="admin-badge admin-badge--muted">Disabled</span>{% endif %}
+                                <span class="admin-nav-tree__meta">{{ item.linkKind }} · {{ item.href }}</span>
+                            </span>
+                            <span class="admin-nav-tree__actions">
+                                <a href="{{ path('admin_homepage_category_nav_edit', { id: item.id }) }}">Edit</a>
+                                <form method="post" action="{{ path('admin_homepage_category_nav_delete', { id: item.id }) }}" class="admin-inline-form" onsubmit="return confirm('Delete this item?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ iid) }}">
+                                    <button type="submit" class="admin-btn admin-btn--danger admin-btn--small">Delete</button>
+                                </form>
+                            </span>
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+            <p id="admin-homepage-category-nav-reorder-status" class="admin-text-muted" role="status" hidden></p>
+        {% endif %}
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    {% if items is not empty %}
+        <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js" crossorigin="anonymous"></script>
+        <script src="{{ asset('js/admin-homepage-category-nav-reorder.js') }}"></script>
+    {% endif %}
+{% endblock %}
