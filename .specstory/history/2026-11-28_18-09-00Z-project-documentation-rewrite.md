@@ -6940,17 +6940,77 @@ add .specstory link to readme to show ai prompt
 
 _**Agent (composer-2.5)**_
 
-<tool-use data-tool-type="search" data-tool-name="glob_file_search"><details>
-<summary>Tool use: **glob_file_search** • Searched codebase "" • **0** results in **0** directories</summary>
+<think><details><summary>Thought Process</summary>
+The user wants to add a link to .specstory in the README to show AI prompt history.
 
-No results found
+I'll examine the .specstory file structure to determine the right link format.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="search" data-tool-name="glob_file_search"><details>
+<summary>Tool use: **glob_file_search** • Searched codebase "" • **19** results in **1** directory</summary>
+
+Directory: **`c:\Projects\eneba-marketplace\.specstory`** (19 files)
+
+| File |
+|------|
+| `history\2026-11-29_11-51-10Z-ci-cd-pipeline-setup.md` |
+| `history\2026-11-29_11-00-47Z-product-rail-scroll-update.md` |
+| `history\2026-11-28_10-57-39Z-payment-error-investigation.md` |
+| `history\2026-11-28_12-13-44Z-global-storefront-search-autocomplete.md` |
+| `history\2026-11-28_18-09-00Z-project-documentation-rewrite.md` |
+| `history\2026-11-28_11-41-32Z-seed-data-removal-process.md` |
+| `history\2026-11-28_07-56-30Z-grilling-with-documentation.md` |
+| `history\2026-11-28_07-04-05Z-homepage-product-card-design.md` |
+| `history\2026-11-26_20-18-51Z-admin-panel-project-structure.md` |
+| `history\2026-11-28_06-46-37Z-admin-panel-sidebar-grouping.md` |
+| `history\2026-11-28_06-39-02Z-product-database-implementation.md` |
+| `history\2026-11-27_21-46-55Z-homepage-layout-width.md` |
+| `history\2026-11-27_21-28-27Z-homepage-category-navigation.md` |
+| `history\2026-11-27_20-09-29Z-website-metadata-and-footer.md` |
+| `.project.json` |
+| `history\2026-11-25_21-05-38Z-phase-6-spec-discovery.md` |
+| `history\2026-11-25_08-30-13Z-matt-pocock-skills-setup.md` |
+| `cli\config.toml` |
+| `.gitignore` |
 </details></tool-use>
 
 _**Agent (composer-2.5)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search"><details>
 <summary>Tool use: **ripgrep_raw_search**</summary>
-Status: **loading**
+
+Parameters:
+
+```json
+{
+  "caseInsensitive": false,
+  "glob": "**/*.{md,json,yml}",
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace",
+  "pattern": "specstory|\\.specstory"
+}
+```
+Additional data:
+
+```json
+{
+  "isPruned": true,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace",
+  "pattern": "specstory|\\.specstory",
+  "topFiles": [
+    {
+      "matchCount": 30,
+      "uri": ".specstory/history/2026-11-29_11-51-10Z-ci-cd-pipeline-setup.md"
+    }
+  ],
+  "totalFiles": 1,
+  "totalMatches": 379
+}
+```
+Status: **completed**
 
 </details></tool-use>
 
@@ -6960,6 +7020,12 @@ _**Agent (composer-2.5)**_
 <summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\README.md</summary>
 
 </details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+Let me read .specstory/.project.json and maybe the beginning of one history file to understand the format and if there's an index or README in specstory.
+</details></think>
 
 _**Agent (composer-2.5)**_
 
@@ -6981,3 +7047,84 @@ _**Agent (composer-2.5)**_
 <summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\.specstory\history\2026-11-28_18-09-00Z-project-documentation-rewrite.md</summary>
 
 </details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+The user wants a link in README to .specstory to show AI prompts.
+
+History is stored in `.specstory/history/` as markdown files containing user prompts and agent transcripts.
+
+I'll add a link to `.specstory/history/` in the "Further reading" section. I need to check whether that directory is tracked by git or gitignored.
+
+History files are committed. I'll add a "Further reading" link to `.specstory/history/` with a brief description of the AI session history.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search"><details>
+<summary>Tool use: **ripgrep_raw_search**</summary>
+
+Parameters:
+
+```json
+{
+  "caseInsensitive": false,
+  "glob": ".gitignore",
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace",
+  "pattern": "specstory"
+}
+```
+Additional data:
+
+```json
+{
+  "isPruned": true,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace",
+  "pattern": "specstory",
+  "topFiles": [
+    {
+      "matchCount": 1,
+      "uri": ".\\.specstory\\.gitignore"
+    }
+  ],
+  "totalFiles": 1,
+  "totalMatches": 1
+}
+```
+Status: **completed**
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+Root gitignore might not ignore specstory.
+
+Updating the README's Further reading section to include the specstory link and a brief explanation.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit_file_v2"><details>
+<summary>Tool use: **edit_file_v2** • Edit file: c:\Projects\eneba-marketplace\README.md</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+Could add a small dedicated subsection for discoverability - user asked for "link" singular so the Further reading line might be enough.
+
+Considering adding a brief context note in the development section, but keeping it minimal.
+
+The history folder link is the main priority. An optional link to specstory.com could explain what SpecStory is.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+Added a **Further reading** entry pointing to [`.specstory/history/`](.specstory/history/). That folder holds SpecStory-exported markdown sessions (user prompts, agent replies, and tool use). Recent examples include `2026-11-28_18-09-00Z-project-documentation-rewrite.md` for this README work.
+
+`statistics.json` and `.specstory/debug/` stay gitignored per [`.specstory/.gitignore`](.specstory/.gitignore); the `history/` transcripts are what you browse for prompts.
