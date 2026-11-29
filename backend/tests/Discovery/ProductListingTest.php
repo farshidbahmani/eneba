@@ -20,7 +20,7 @@ final class ProductListingTest extends WebTestCase
         $em = $kernel->getContainer()->get('doctrine')->getManager();
         CommerceTestInventory::insertOfferKeys(
             $em,
-            TestEncryption::digitalKeyEncryption(),
+            TestEncryption::digitalKeyEncryption($kernel),
             CommerceTestInventory::fixtureDemoOfferId(),
             3,
         );

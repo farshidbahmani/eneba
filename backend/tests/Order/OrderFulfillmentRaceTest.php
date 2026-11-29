@@ -27,7 +27,7 @@ final class OrderFulfillmentRaceTest extends KernelTestCase
 
         CommerceTestInventory::insertOfferKeys(
             $em,
-            TestEncryption::digitalKeyEncryption(),
+            TestEncryption::digitalKeyEncryption(self::$kernel),
             CommerceTestInventory::fixtureDemoOfferId(),
             1,
         );
@@ -93,7 +93,7 @@ final class OrderFulfillmentRaceTest extends KernelTestCase
 
         CommerceTestInventory::insertOfferKeys(
             $em,
-            TestEncryption::digitalKeyEncryption(),
+            TestEncryption::digitalKeyEncryption(self::$kernel),
             CommerceTestInventory::fixtureDemoOfferId(),
             1,
         );
@@ -159,7 +159,7 @@ final class OrderFulfillmentRaceTest extends KernelTestCase
 
         CommerceTestInventory::insertOfferKeys(
             $em,
-            TestEncryption::digitalKeyEncryption(),
+            TestEncryption::digitalKeyEncryption(self::$kernel),
             CommerceTestInventory::fixtureDemoOfferId(),
             1,
         );

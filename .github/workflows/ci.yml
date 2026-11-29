@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COMPOSE_FILES: -f compose.yaml -f compose.ci.yaml
+  POSTGRES_DB: eneba
+  POSTGRES_USER: eneba_user
+  POSTGRES_PASSWORD: EnebaPass123
+  DATABASE_URL: postgresql://eneba_user:EnebaPass123@127.0.0.1:5432/eneba?serverVersion=18
+
+jobs:
+  gitleaks:
+    name: Secret scan (S3)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630cee645725663054c006d7b # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@06bff40416e6dfbcd5da9e7e57ba4dffb2a2c111 # v2.3.9
+        env:
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+  backend-audit:
+    name: Composer audit (S1)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630cee645725663054c006d7b
+      - uses: shivammathur/setup-php@23654e72535e71e34d6984e5533bec1334c8e2b7 # v2.32.0
+        with:
+          php-version: "8.4"
+          extensions: amqp, intl, mbstring, pdo_pgsql, redis, zip
+          coverage: none
+      - name: Install backend dependencies
+        run: cd backend && composer install --no-interaction --prefer-dist
+      - name: Install admin dependencies
+        run: cd admin && composer install --no-interaction --prefer-dist
+      - run: cd backend && composer audit
+      - run: cd admin && composer audit
+
+  frontend-audit:
+    name: npm audit (S2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630cee645725663054c006d7b
+      - uses: actions/setup-node@39370e3970c45e9a36f28745c66396b907885f4e # v4.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: cd frontend && npm ci && npm audit --audit-level=high
+
+  backend-quality:
+    name: Backend static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630cee645725663054c006d7b
+      - uses: shivammathur/setup-php@23654e72535e71e34d6984e5533bec1334c8e2b7
+        with:
+          php-version: "8.4"
+          extensions: amqp, intl, mbstring, pdo_pgsql, redis, zip
+      - name: Composer install
+        run: |
+          cd backend && composer install --no-interaction --prefer-dist
+          cd ../admin && composer install --no-interaction --prefer-dist
+      - name: Quality gates
+        run: bash scripts/ci/backend-quality.sh
+
+  backend-phpunit:
+    name: Backend PHPUnit (S4)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: eneba
+          POSTGRES_USER: eneba_user
+          POSTGRES_PASSWORD: EnebaPass123
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eneba_user -d eneba"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630cee645725663054c006d7b
+      - uses: shivammathur/setup-php@23654e72535e71e34d6984e5533bec1334c8e2b7
+        with:
+          php-version: "8.4"
+          extensions: amqp, intl, mbstring, pdo_pgsql, redis, zip
+      - name: Composer install
+        run: |
+          cd backend && composer install --no-interaction --prefer-dist
+          cd ../admin && composer install --no-interaction --prefer-dist
+      - name: PHPUnit
+        run: cd backend && php bin/phpunit
+        env:
+          DATABASE_URL: postgresql://eneba_user:EnebaPass123@127.0.0.1:5432/eneba?serverVersion=18
+
+  frontend:
+    name: Frontend lint, types, tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630cee645725663054c006d7b
+      - uses: actions/setup-node@39370e3970c45e9a36f28745c66396b907885f4e
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: cd frontend && npm ci
+      - run: cd frontend && npm run lint
+      - run: cd frontend && npm run typecheck
+      - run: cd frontend && npm run test
+      - run: cd frontend && npm run build
+
+  docker:
+    name: Docker images and Compose validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630cee645725663054c006d7b
+      - uses: docker/setup-buildx-action@e468c0f7830b70548ef9c748077022b851f3a439 # v3.11.0
+      - name: Validate Compose files
+        run: |
+          docker compose -f compose.yaml config --quiet
+          docker compose -f compose.yaml -f compose.ci.yaml config --quiet
+          docker compose -f compose.yaml -f compose.prod.yaml config --quiet
+      - name: Build images
+        run: docker compose $COMPOSE_FILES build
+        env:
+          APP_ENV: dev
+          APP_SECRET: ci-only-not-for-production

@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace App\Tests\Support;
 
 use Marketplace\Persistence\Inventory\DigitalKeyEncryption;
+use Symfony\Component\HttpKernel\KernelInterface;
 
-/** Matches `env(KEY_ENCRYPTION_SECRET)` default in `config/services.yaml` and `.env.test`. */
+/**
+ * Always resolves the same {@see DigitalKeyEncryption} instance as the Symfony app under test.
+ */
 final class TestEncryption
 {
-    public static function digitalKeyEncryption(): DigitalKeyEncryption
+    public static function digitalKeyEncryption(KernelInterface $kernel): DigitalKeyEncryption
     {
-        $secret = $_ENV['KEY_ENCRYPTION_SECRET']
-            ?? $_SERVER['KEY_ENCRYPTION_SECRET']
-            ?? 'dev-key-encryption-secret-change-me';
+        $encryption = $kernel->getContainer()->get(DigitalKeyEncryption::class);
+        \assert($encryption instanceof DigitalKeyEncryption);
 
-        return new DigitalKeyEncryption($secret);
+        return $encryption;
     }
 }

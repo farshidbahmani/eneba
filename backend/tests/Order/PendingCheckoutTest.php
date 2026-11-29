@@ -16,7 +16,7 @@ final class PendingCheckoutTest extends WebTestCase
         $kernel = self::bootKernel();
         DatabasePreparer::prepare($kernel, force: true);
         $em = $kernel->getContainer()->get('doctrine')->getManager();
-        $encryption = TestEncryption::digitalKeyEncryption();
+        $encryption = TestEncryption::digitalKeyEncryption($kernel);
         CommerceTestInventory::insertOfferKeys($em, $encryption, CommerceTestInventory::fixtureDemoOfferId(), 3);
         $kernel->shutdown();
         self::ensureKernelShutdown();

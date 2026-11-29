@@ -14,6 +14,7 @@ parameters:
     env(STRIPE_WEBHOOK_SECRET): ''
     env(STRIPE_WEBHOOK_ALLOW_UNSIGNED): 'false'
     env(MESSENGER_TRANSPORT_DSN): 'amqp://marketplace:marketplace_dev_only@127.0.0.1:5672/%2f/messages'
+    env(REDIS_URL): ''
 
 services:
     # default configuration for services in *this* file
@@ -100,3 +101,9 @@ when@test:
     services:
         App\Payment\Application\StripePaymentGateway:
             alias: App\Payment\Application\TestStripePaymentGateway
+
+        Marketplace\Persistence\Inventory\DigitalKeyEncryption:
+            public: true
+            arguments:
+                $encryptionSecret: '%env(KEY_ENCRYPTION_SECRET)%'
+

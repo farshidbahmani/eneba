@@ -54,7 +54,7 @@ final class OfferEffectiveAvailabilityTest extends WebTestCase
         $kernel = self::bootKernel();
         $em = $kernel->getContainer()->get('doctrine')->getManager();
         $offerId = CommerceTestInventory::fixtureDemoOfferId();
-        CommerceTestInventory::insertOfferKeys($em, TestEncryption::digitalKeyEncryption(), $offerId, 2);
+        CommerceTestInventory::insertOfferKeys($em, TestEncryption::digitalKeyEncryption($kernel), $offerId, 2);
         $kernel->shutdown();
         self::ensureKernelShutdown();
 

@@ -26,6 +26,7 @@ final class DatabasePreparer
         $entityManager = $kernel->getContainer()->get('doctrine.orm.entity_manager');
         \assert($entityManager instanceof EntityManagerInterface);
         StorefrontTestFixtures::applyIdempotentBaseline($entityManager);
+        CommerceTestInventory::wipeOfferInventory($entityManager, CommerceTestInventory::fixtureDemoOfferId());
 
         $ready = true;
     }

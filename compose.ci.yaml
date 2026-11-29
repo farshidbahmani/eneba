@@ -1,0 +1,16 @@
+# CI overlay: keep Mailpit UI off the runner port space; force migrations off in FPM entrypoint
+# (PHPUnit and deploy use explicit one-off migrate commands).
+
+name: eneba-marketplace
+
+services:
+  mailpit:
+    ports: []
+
+  backend:
+    environment:
+      RUN_MIGRATIONS: "0"
+
+  admin:
+    environment:
+      RUN_MIGRATIONS: "0"

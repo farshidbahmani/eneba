@@ -1,0 +1,15 @@
+title = "eneba-marketplace gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+paths = [
+  '''^\.env\.docker\.example$''',
+  '''^backend/\.env\.example$''',
+  '''^backend/\.env\.test$''',
+  '''^admin/\.env\.test$''',
+  '''^frontend/\.env\.example$''',
+  '''^docs/api/package-lock\.json$''',
+  '''^\.specstory/''',
+]

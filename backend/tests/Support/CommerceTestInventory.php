@@ -11,6 +11,14 @@ use Symfony\Component\Uid\Uuid;
 
 final class CommerceTestInventory
 {
+    public static function wipeOfferInventory(EntityManagerInterface $entityManager, Uuid $offerId): void
+    {
+        $entityManager->createQuery('DELETE FROM Marketplace\Persistence\Entity\Inventory\DigitalKey k WHERE k.offerId = :offerId')
+            ->setParameter('offerId', $offerId, 'uuid')
+            ->execute();
+        $entityManager->flush();
+    }
+
     public static function insertOfferKeys(
         EntityManagerInterface $entityManager,
         DigitalKeyEncryption $encryption,
@@ -18,9 +26,8 @@ final class CommerceTestInventory
         int $count,
         string $plaintextPrefix = 'KEY-',
     ): void {
-        $entityManager->createQuery('DELETE FROM Marketplace\Persistence\Entity\Inventory\DigitalKey k WHERE k.offerId = :offerId')
-            ->setParameter('offerId', $offerId, 'uuid')
-            ->execute();
+        self::wipeOfferInventory($entityManager, $offerId);
+        $entityManager->clear();
 
         for ($i = 0; $i < $count; ++$i) {
             $encrypted = $encryption->encrypt($plaintextPrefix.$offerId->toRfc4122().'-'.$i);

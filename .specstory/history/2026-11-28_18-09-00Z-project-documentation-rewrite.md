@@ -6929,3 +6929,55 @@ _**Agent (composer-2.5)**_
 | `docs/ops/messenger-workers.md` | Describes `backend/compose.yaml` (`database`), not root `postgres` |
 
 No application code, config, migrations, or data were changed.
+
+---
+
+_**User**_
+
+add .specstory link to readme to show ai prompt
+
+---
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="search" data-tool-name="glob_file_search"><details>
+<summary>Tool use: **glob_file_search** • Searched codebase "" • **0** results in **0** directories</summary>
+
+No results found
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search"><details>
+<summary>Tool use: **ripgrep_raw_search**</summary>
+Status: **loading**
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\README.md</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\.specstory\.project.json</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\.specstory\.gitignore</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\.specstory\history\2026-11-28_18-09-00Z-project-documentation-rewrite.md</summary>
+
+</details></tool-use>

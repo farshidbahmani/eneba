@@ -26,7 +26,7 @@ final class ReservationExpirationTest extends KernelTestCase
 
         CommerceTestInventory::insertOfferKeys(
             $em,
-            TestEncryption::digitalKeyEncryption(),
+            TestEncryption::digitalKeyEncryption(self::$kernel),
             CommerceTestInventory::fixtureDemoOfferId(),
             2,
         );

@@ -1,0 +1,27 @@
+# Production overlay for VPS (Hetzner). Layer on compose.yaml:
+#   docker compose -f compose.yaml -f compose.prod.yaml …
+#
+# Does not define secrets — use the existing server `.env` (never overwritten by CI/CD).
+
+name: eneba-marketplace
+
+services:
+  mailpit:
+    profiles:
+      - dev-tools
+
+  backend:
+    environment:
+      APP_ENV: prod
+      RUN_MIGRATIONS: "0"
+      STRIPE_WEBHOOK_ALLOW_UNSIGNED: "false"
+
+  admin:
+    environment:
+      APP_ENV: prod
+      RUN_MIGRATIONS: "0"
+
+  backend-worker:
+    environment:
+      APP_ENV: prod
+      RUN_MIGRATIONS: "0"

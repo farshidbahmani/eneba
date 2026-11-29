@@ -79,19 +79,27 @@ final class StripeWebhookProcessor
     private function resolveOrder(string $type, array $object): ?CommerceOrder
     {
         if (str_starts_with($type, 'checkout.session.')) {
-            $sessionId = (string) ($object['id'] ?? '');
-            if ($sessionId !== '') {
-                $bySession = $this->entityManager->getRepository(CommerceOrder::class)->findOneBy([
-                    'stripeCheckoutSessionId' => $sessionId,
-                ]);
-                if ($bySession !== null) {
-                    return $bySession;
+            $orderId = (string) ($object['metadata']['orderId'] ?? $object['client_reference_id'] ?? '');
+            if ($orderId !== '' && Uuid::isValid($orderId)) {
+                $byMetadata = $this->entityManager->find(CommerceOrder::class, Uuid::fromString($orderId));
+                if ($byMetadata !== null) {
+                    $sessionId = (string) ($object['id'] ?? '');
+                    $storedSession = $byMetadata->getStripeCheckoutSessionId() ?? '';
+                    if (
+                        $sessionId === ''
+                        || $storedSession === ''
+                        || $storedSession === $sessionId
+                    ) {
+                        return $byMetadata;
+                    }
                 }
             }
 
-            $orderId = (string) ($object['metadata']['orderId'] ?? $object['client_reference_id'] ?? '');
-            if ($orderId !== '' && Uuid::isValid($orderId)) {
-                return $this->entityManager->find(CommerceOrder::class, Uuid::fromString($orderId));
+            $sessionId = (string) ($object['id'] ?? '');
+            if ($sessionId !== '') {
+                return $this->entityManager->getRepository(CommerceOrder::class)->findOneBy([
+                    'stripeCheckoutSessionId' => $sessionId,
+                ]);
             }
 
             return null;

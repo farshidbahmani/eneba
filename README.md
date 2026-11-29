@@ -2,7 +2,7 @@
 
 Digital marketplace for game keys: a React storefront, a Symfony JSON API for buyers, and a Symfony admin panel for catalog, CMS, inventory, and operations. Catalog and storefront content are managed in admin (no automatic catalog seeds). Buyers browse public discovery APIs, use a session-backed guest or signed-in cart, check out with **Stripe Hosted Checkout**, and receive encrypted digital keys after payment.
 
-**Further reading:** [GLOSSARY.md](GLOSSARY.md) (domain terms), [docs/requirements/product-requirements.md](docs/requirements/product-requirements.md), [docs/api/README.md](docs/api/README.md) (OpenAPI contract).
+**Further reading:** [GLOSSARY.md](GLOSSARY.md) (domain terms), [docs/requirements/product-requirements.md](docs/requirements/product-requirements.md), [docs/api/README.md](docs/api/README.md) (OpenAPI contract), [`.specstory/history/`](.specstory/history/) (SpecStory: AI prompts and agent session transcripts for this repo).
 
 ---
 
@@ -623,6 +623,7 @@ cd admin && php bin/console doctrine:migrations:status
 
 ### Further ops docs
 
+- [docs/ops/ci-cd-deployment.md](docs/ops/ci-cd-deployment.md) — GitHub Actions CI/CD and Hetzner VPS deploy
 - [docs/ops/docker-compose.md](docs/ops/docker-compose.md)
 - [docs/ops/messenger-workers.md](docs/ops/messenger-workers.md)
 - [docs/ops/stripe-test-payments.md](docs/ops/stripe-test-payments.md)
