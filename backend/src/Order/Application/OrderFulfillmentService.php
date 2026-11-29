@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Order\Application;
 
 use Marketplace\Persistence\Inventory\DigitalKeyEncryption;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Marketplace\Persistence\Entity\Inventory\DigitalKey;
 use Marketplace\Persistence\Entity\Order\CommerceOrder;
@@ -21,19 +22,60 @@ final class OrderFulfillmentService
 
     public function allocateOnPaymentSuccess(CommerceOrder $order): void
     {
-        if ($order->getStatus() === 'fulfilled') {
-            return;
-        }
+        $orderId = $order->getId();
+        $this->entityManager->wrapInTransaction(function () use ($orderId): void {
+            /** @var CommerceOrder|null $locked */
+            $locked = $this->entityManager->find(CommerceOrder::class, $orderId, LockMode::PESSIMISTIC_WRITE);
+            if ($locked === null) {
+                return;
+            }
 
-        if ($order->getStatus() === 'expired') {
-            $order->setStatus('inventory_conflict');
-            $order->setPaymentStatus('succeeded');
-            $order->setFulfillmentStatus('failed');
+            if (\in_array($locked->getStatus(), ['fulfilled', 'inventory_conflict'], true)) {
+                return;
+            }
+
+            if (\in_array($locked->getStatus(), ['cancelled', 'expired'], true)) {
+                $this->markLatePaidInventoryConflict($locked);
+
+                return;
+            }
+
+            $this->allocateReservedKeysOnLockedOrder($locked);
+        });
+    }
+
+    public function releaseOnPaymentFailure(CommerceOrder $order, string $orderStatus, string $paymentStatus): void
+    {
+        $orderId = $order->getId();
+        $this->entityManager->wrapInTransaction(function () use ($orderId, $orderStatus, $paymentStatus): void {
+            /** @var CommerceOrder|null $locked */
+            $locked = $this->entityManager->find(CommerceOrder::class, $orderId, LockMode::PESSIMISTIC_WRITE);
+            if ($locked === null) {
+                return;
+            }
+
+            if ($locked->getStatus() === 'fulfilled') {
+                return;
+            }
+
+            if (\in_array($locked->getPaymentStatus(), ['succeeded', 'paid'], true)) {
+                return;
+            }
+
+            if (\in_array($locked->getStatus(), ['fulfilled', 'expired', 'cancelled'], true)) {
+                return;
+            }
+
+            $this->reservation->releaseForOrder($locked);
+            $locked->setStatus($orderStatus);
+            $locked->setPaymentStatus($paymentStatus);
+            $locked->setFulfillmentStatus('not_applicable');
             $this->entityManager->flush();
+        });
+    }
 
-            return;
-        }
-
+    private function allocateReservedKeysOnLockedOrder(CommerceOrder $order): void
+    {
         /** @var list<DigitalKey> $keys */
         $keys = $this->entityManager->createQueryBuilder()
             ->select('k')
@@ -70,16 +112,11 @@ final class OrderFulfillmentService
         $this->cartCleanup->subtractFulfilledOrderLines($order);
     }
 
-    public function releaseOnPaymentFailure(CommerceOrder $order, string $orderStatus, string $paymentStatus): void
+    private function markLatePaidInventoryConflict(CommerceOrder $order): void
     {
-        if (\in_array($order->getStatus(), ['fulfilled', 'expired', 'cancelled'], true)) {
-            return;
-        }
-
-        $this->reservation->releaseForOrder($order);
-        $order->setStatus($orderStatus);
-        $order->setPaymentStatus($paymentStatus);
-        $order->setFulfillmentStatus('not_applicable');
+        $order->setStatus('inventory_conflict');
+        $order->setPaymentStatus('succeeded');
+        $order->setFulfillmentStatus('failed');
         $this->entityManager->flush();
     }
 

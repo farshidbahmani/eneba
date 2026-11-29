@@ -79,40 +79,54 @@ export function ProductCardView({ product }: ProductCardViewProps) {
   const cashbackCents = Math.round(product.listingPriceCents * 0.11);
   const faceValue = faceValueLabel(product.title);
 
+  const productPath = `/products/${product.productId}`;
+
   return (
     <article className="product-card">
-      <Link to={`/products/${product.productId}`} className="product-card__media">
-        <img src={product.thumbnailUrl} alt="" loading="lazy" width={200} height={250} />
-        {faceValue ? <span className="product-card__face">{faceValue}</span> : null}
-        <span className="product-card__cashback-pill">
-          <svg viewBox="0 0 12 12" aria-hidden="true">
+      <div className="product-card__frame">
+      <div className="product-card__media-wrap">
+        <Link to={productPath} className="product-card__media">
+          <img src={product.thumbnailUrl} alt="" loading="lazy" width={200} height={250} />
+          {faceValue ? <span className="product-card__face">{faceValue}</span> : null}
+          <span className="product-card__cashback-pill">
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M6 1.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6Zm.6 2.1v1.35h1.15v1.1H6.6V7.1h1.15v1.1H6.6v1.35H5.4V8.2H4.25V7.1H5.4V5.75H4.25v-1.1H5.4V3.3h1.2Z"
+              />
+            </svg>
+            Cashback
+          </span>
+          <span className="product-card__platform">
+            <PlatformMark platform={product.platform} />
+            <span>{platformLabel(product.platform)}</span>
+          </span>
+        </Link>
+        <Link to="/wishlist" className="product-card__wishlist" aria-label="Add to wishlist">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
             <path
-              fill="currentColor"
-              d="M6 1.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6Zm.6 2.1v1.35h1.15v1.1H6.6V7.1h1.15v1.1H6.6v1.35H5.4V8.2H4.25V7.1H5.4V5.75H4.25v-1.1H5.4V3.3h1.2Z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
             />
           </svg>
-          Cashback
-        </span>
-        <span className="product-card__platform">
-          <PlatformMark platform={product.platform} />
-          <span>{platformLabel(product.platform)}</span>
-        </span>
-      </Link>
+        </Link>
+      </div>
       <div className="product-card__body">
         <h3 className="product-card__title">
-          <Link to={`/products/${product.productId}`}>{product.title}</Link>
+          <Link to={productPath}>{product.title}</Link>
         </h3>
         <p className={`product-card__region ${regionClass(product.region)}`}>{product.region}</p>
-        {hasDiscount && discount !== null ? (
-          <p className="product-card__compare">
-            <span className="product-card__from">From {formatCardEur(reference!)}</span>
-            <span className="product-card__discount">-{discount}%</span>
-          </p>
-        ) : (
-          <p className="product-card__compare">
-            <span className="product-card__from-label">From</span>
-          </p>
-        )}
+        <p className="product-card__compare">
+          <span className="product-card__from-label">From</span>
+          {hasDiscount && discount !== null ? (
+            <span className="product-card__deal-compare">
+              <span className="product-card__from">{formatCardEur(reference!)}</span>
+              <span className="product-card__discount">-{discount}%</span>
+            </span>
+          ) : null}
+        </p>
         <p className="product-card__price">
           <span>{formatCardEur(product.listingPriceCents)}</span>
           <span className="product-card__price-info" aria-hidden="true">
@@ -120,7 +134,13 @@ export function ProductCardView({ product }: ProductCardViewProps) {
           </span>
         </p>
         <p className="product-card__cashback">Cashback: {formatCardEur(cashbackCents)}</p>
-        <QuickAddToCart productId={product.productId} purchasable={product.listingPriceCents > 0} />
+        <div className="product-card__actions">
+          <QuickAddToCart productId={product.productId} purchasable={product.listingPriceCents > 0} />
+          <Link to={productPath} className="product-card__view-offers">
+            View offers
+          </Link>
+        </div>
+      </div>
       </div>
     </article>
   );

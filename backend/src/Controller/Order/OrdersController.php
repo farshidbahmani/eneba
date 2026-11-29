@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Controller\Order;
 
 use App\Discovery\Application\DiscoveryProblemResponseFactory;
+use App\Identity\Application\CsrfGuard;
+use App\Order\Application\BuyerOrderCancellationService;
 use App\Order\Application\CheckoutAuthException;
+use App\Order\Application\OrderCancellationNotAllowedException;
 use App\Order\Application\OrderNotFoundException;
 use App\Order\Application\OrderProblemResponseFactory;
 use App\Order\Application\OrderQueryService;
@@ -21,6 +24,8 @@ final class OrdersController extends AbstractController
 
     public function __construct(
         private readonly OrderQueryService $orders,
+        private readonly BuyerOrderCancellationService $cancellations,
+        private readonly CsrfGuard $csrf,
         private readonly DiscoveryProblemResponseFactory $problems,
         private readonly OrderProblemResponseFactory $orderProblems,
     ) {
@@ -57,6 +62,30 @@ final class OrdersController extends AbstractController
             return $this->orderProblems->buyerRequired($request);
         } catch (OrderNotFoundException) {
             return $this->problems->notFound($request);
+        }
+
+        return new JsonResponse($payload);
+    }
+
+    #[Route('/api/v1/orders/{orderId}/cancel', name: 'order_order_cancel', methods: ['POST'])]
+    public function cancel(Request $request, string $orderId): JsonResponse
+    {
+        if (!$this->csrf->isValid($request)) {
+            return $this->problems->csrfInvalid($request);
+        }
+
+        if (!preg_match(self::UUID_V4, $orderId)) {
+            return $this->problems->invalidUuid($request, 'orderId must be a UUID v4.');
+        }
+
+        try {
+            $payload = $this->cancellations->cancel(Uuid::fromString($orderId));
+        } catch (CheckoutAuthException) {
+            return $this->orderProblems->buyerRequired($request);
+        } catch (OrderNotFoundException) {
+            return $this->problems->notFound($request);
+        } catch (OrderCancellationNotAllowedException $e) {
+            return $this->orderProblems->orderCancellationNotAllowed($request, $e->getMessage());
         }
 
         return new JsonResponse($payload);

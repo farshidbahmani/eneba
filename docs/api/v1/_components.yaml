@@ -816,6 +816,50 @@ components:
         totalCents:
           $ref: '#/components/schemas/MoneyCents'
 
+    PendingCheckoutOrderResponse:
+      type: object
+      additionalProperties: false
+      required: [orderId, status, placedAt, totalCents, lineCount, paymentStatus, fulfillmentStatus, actions]
+      properties:
+        orderId:
+          $ref: '#/components/schemas/UuidV4'
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        placedAt:
+          type: string
+          format: date-time
+        totalCents:
+          $ref: '#/components/schemas/MoneyCents'
+        lineCount:
+          type: integer
+          minimum: 1
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        fulfillmentStatus:
+          $ref: '#/components/schemas/FulfillmentStatus'
+        reservationExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        actions:
+          type: object
+          required: [canContinuePayment, canCancel]
+          properties:
+            canContinuePayment:
+              type: boolean
+            canCancel:
+              type: boolean
+
+    OrderCancelResponse:
+      type: object
+      additionalProperties: false
+      required: [orderId, status]
+      properties:
+        orderId:
+          $ref: '#/components/schemas/UuidV4'
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+
     CheckoutCommitResponse:
       type: object
       required: [orderId, status, totalCents]

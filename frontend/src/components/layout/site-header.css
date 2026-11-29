@@ -324,6 +324,13 @@
 
 .header-actions__account {
   position: relative;
+  display: inline-flex;
+}
+
+.header-actions__account-toggle {
+  border: 0;
+  padding: 0;
+  background: transparent;
 }
 
 .header-actions__menu {

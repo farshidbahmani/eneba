@@ -249,7 +249,7 @@
   padding: 0;
   border: none;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.15);
+  background: none;
   color: #fff;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -339,16 +339,14 @@
 
 .product-rail-scroll {
   position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: 0.35rem;
   width: 100%;
   min-width: 0;
 }
 
 .product-rail-scroll__btn {
-  flex: 0 0 auto;
-  align-self: center;
+  position: absolute;
+  top: 50%;
+  z-index: 2;
   width: 2rem;
   height: 2rem;
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -359,6 +357,15 @@
   line-height: 1;
   cursor: pointer;
   display: none;
+  transform: translateY(-50%);
+}
+
+.product-rail-scroll__btn--prev {
+  left: 0.35rem;
+}
+
+.product-rail-scroll__btn--next {
+  right: 0.35rem;
 }
 
 .product-rail-scroll__btn:disabled {

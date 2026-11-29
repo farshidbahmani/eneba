@@ -88,6 +88,10 @@ services:
             $stripeWebhookSecret: '%env(STRIPE_WEBHOOK_SECRET)%'
             $allowUnsignedWebhooks: '%env(bool:STRIPE_WEBHOOK_ALLOW_UNSIGNED)%'
 
+    App\Payment\Application\StripeCheckoutSessionExpiry:
+        arguments:
+            $stripeSecretKey: '%env(STRIPE_SECRET_KEY)%'
+
     App\Discovery\Application\CachedStorefrontShellProvider:
         arguments:
             $inner: '@App\Discovery\Application\StorefrontShellProvider'

@@ -12,8 +12,14 @@ final class CheckoutReviewException extends \RuntimeException
     public function __construct(
         string $code,
         private readonly array $conflicts = [],
+        private readonly ?string $pendingOrderId = null,
     ) {
         parent::__construct($code);
+    }
+
+    public function pendingOrderId(): ?string
+    {
+        return $this->pendingOrderId;
     }
 
     /**

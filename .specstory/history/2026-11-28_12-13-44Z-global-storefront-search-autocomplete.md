@@ -16476,3 +16476,143 @@ docker compose up -d nginx
 ```
 
 Use **`http://localhost/admin/`** (trailing slash recommended). Local `php -S` on 8080 is unchanged if you still use that for dev outside Docker.
+
+---
+
+_**User**_
+
+Styles not load "/admin/styles/admin.css"
+
+---
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+The user is having issues with styles not loading at `/admin/styles/admin.css`.
+
+Static files served under the `/admin/` prefix likely need different configuration.
+
+Nginx currently routes all `/admin/` requests to PHP-FPM. Symfony likely fails to map static asset paths correctly. Mounting the admin public directory into nginx and using `alias` with `try_files` would let nginx serve CSS directly.
+
+I also need to check Symfony's asset base_path configuration. The nginx container currently lacks access to the admin public directory. I will inspect the current nginx config, Twig asset usage, and framework settings.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+Investigating how admin static assets are served under the `/admin/` prefix.
+
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\docker\nginx\default.conf</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search"><details>
+<summary>Tool use: **ripgrep_raw_search**</summary>
+
+Parameters:
+
+```json
+{
+  "caseInsensitive": false,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace\\admin\\config",
+  "pattern": "asset|assets"
+}
+```
+Additional data:
+
+```json
+{
+  "isPruned": true,
+  "outputMode": "content",
+  "path": "c:\\Projects\\eneba-marketplace\\admin\\config",
+  "pattern": "asset|assets",
+  "topFiles": [
+    {
+      "matchCount": 1,
+      "uri": "admin/config/packages/security.yaml"
+    }
+  ],
+  "totalFiles": 1,
+  "totalMatches": 1
+}
+```
+Status: **completed**
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2** • Read file: c:\Projects\eneba-marketplace\compose.yaml</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+The issue is clear:
+1. All `/admin/*` requests go to PHP index.php
+
+2. Symfony likely cannot serve the static CSS file in public/.
+
+A fix is to configure nginx to serve `/admin/` static files directly from the public directory, and only pass PHP requests to the application.
+
+The nginx alias must end with a trailing slash so the URI maps correctly to the public directory. The admin public volume needs to be mounted read-only in the compose file. A try_files directive should also be added to handle missing files.
+
+The alias strips `/admin/` before checking the public directory, so `try_files` resolves paths correctly. Missing files fall back to the PHP backend. Symfony's Asset component should generate `/admin/styles/...` URLs when the request baseUrl is set to `/admin`.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+Static files under `admin/public` were routed to PHP instead of being served directly. Mounting `admin/public` in nginx and serving `/admin/` assets with `alias` + `try_files`.
+
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit_file_v2"><details>
+<summary>Tool use: **edit_file_v2** • Edit file: c:\Projects\eneba-marketplace\docker\nginx\default.conf</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit_file_v2"><details>
+<summary>Tool use: **edit_file_v2** • Edit file: c:\Projects\eneba-marketplace\compose.yaml</summary>
+
+</details></tool-use>
+
+_**Agent (composer-2.5)**_
+
+<think><details><summary>Thought Process</summary>
+There's a known nginx issue with alias + try_files - when try_files fails, the named location @admin_app might receive wrong URI.
+
+The nested PHP location block is correct. Direct access to `/admin/index.php` is properly blocked by the 404 return. The current focus is whether `try_files` needs `$request_filename` when used with `alias`.
+
+The request `/admin/styles/admin.css` maps to the alias path. A `^~` location block with `try_files $uri @admin_app` is the classic fix for this nginx quirk. If that still fails, a regex location for static assets is an alternative, though tricky with alias.
+
+A `root` with `rewrite` approach was considered but rejected as too messy. The alias path concatenation logic is confirmed correct: `/admin/styles/admin.css` maps to `/workspace/admin/public/styles/admin.css`.
+
+The asset URL already includes the `/admin` prefix, so no framework base_path change is needed. Public assets copied to `public/bundles` must also be served by the same location block. The nginx configuration is ready for reload.
+</details></think>
+
+_**Agent (composer-2.5)**_
+
+**Cause:** Every `/admin/…` request was sent to `index.php`. URLs like `/admin/styles/admin.css` never read files from `admin/public`, so CSS/JS did not load.
+
+**Change:**
+1. **`docker/nginx/default.conf`** — For `/admin/`, use `alias` to `admin/public`, `try_files` for real files, and only fall back to PHP (`@admin_app`) for app routes.
+2. **`compose.yaml`** — Mount `./admin/public` into nginx as read-only so it can serve those files.
+
+Reload nginx:
+
+```bash
+docker compose up -d nginx
+```
+
+Then hard-refresh; `http://localhost/admin/styles/admin.css` should return **200** with `text/css`.

@@ -6,8 +6,11 @@ import {
   createCheckoutSession,
   type CheckoutReviewResponse,
 } from '../api/cart';
+import { fetchPendingCheckoutOrder, type PendingCheckoutOrder } from '../api/orders';
 import { useAuth } from '../auth/AuthContext';
 import { ApiError, getUserFacingError } from '../api/problems';
+import { useCart } from '../cart/CartContext';
+import { PendingCheckoutPanel } from '../components/checkout/PendingCheckoutPanel';
 import { ErrorState } from '../components/ui/ErrorState';
 import { LoadingState } from '../components/ui/LoadingState';
 import { redirectToStripeHostedCheckout } from '../checkout/stripeHostedCheckout';
@@ -16,19 +19,39 @@ import './commerce.css';
 
 export function CheckoutPage() {
   const { buyer, loading: authLoading } = useAuth();
+  const { refresh: refreshCart } = useCart();
   const [review, setReview] = useState<CheckoutReviewResponse | null>(null);
+  const [pending, setPending] = useState<PendingCheckoutOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [redirecting, setRedirecting] = useState(false);
 
-  useEffect(() => {
-    if (authLoading || !buyer) return;
-    createCheckoutReview()
+  const loadPending = async () => {
+    const next = await fetchPendingCheckoutOrder();
+    setPending(next);
+    return next;
+  };
+
+  const startNewReview = () => {
+    return createCheckoutReview()
       .then((payload) => {
         setReview(payload);
         setError(null);
       })
       .catch((err) => setError(getUserFacingError(err)));
+  };
+
+  useEffect(() => {
+    if (authLoading || !buyer) return;
+    void loadPending().then((blocker) => {
+      if (!blocker) void startNewReview();
+    });
   }, [authLoading, buyer]);
+
+  const handlePendingCancelled = async () => {
+    setPending(null);
+    await refreshCart();
+    await startNewReview();
+  };
 
   if (authLoading) return <LoadingState label="Loading…" />;
   if (!buyer) {
@@ -42,10 +65,11 @@ export function CheckoutPage() {
     );
   }
 
-  if (error && !review) return <ErrorState message={error} />;
-  if (!review) return <LoadingState label="Preparing checkout review…" />;
+  if (error && !review && !pending) return <ErrorState message={error} />;
+  if (!review && !pending) return <LoadingState label="Preparing checkout review…" />;
 
   const payWithStripe = async () => {
+    if (!review) return;
     setError(null);
     setRedirecting(true);
     try {
@@ -54,26 +78,40 @@ export function CheckoutPage() {
       redirectToStripeHostedCheckout(session.checkoutUrl);
     } catch (err) {
       setRedirecting(false);
-      setError(
-        err instanceof ApiError
-          ? getUserFacingError(err)
-          : err instanceof Error
-            ? err.message
-            : getUserFacingError(err),
-      );
+      if (err instanceof ApiError) {
+        const pendingId = typeof err.extensions.pendingOrderId === 'string' ? err.extensions.pendingOrderId : null;
+        if (pendingId) {
+          await loadPending();
+        }
+        setError(getUserFacingError(err));
+        return;
+      }
+      setError(err instanceof Error ? err.message : getUserFacingError(err));
     }
   };
 
   return (
     <section className="commerce-page storefront-content-width">
       <h1>Checkout</h1>
-      <p className="checkout-intro">Prices and stock were verified on the server. You will complete payment on Stripe&apos;s secure checkout page.</p>
+
+      {pending ? (
+        <PendingCheckoutPanel
+          pending={pending}
+          onCancelled={() => void handlePendingCancelled()}
+          onResumed={() => void refreshCart()}
+        />
+      ) : (
+        <p className="checkout-intro">Prices and stock were verified on the server. You will complete payment on Stripe&apos;s secure checkout page.</p>
+      )}
 
       {error ? (
         <div className="cart-page__banner cart-page__banner--error" role="alert">
           {error}
         </div>
       ) : null}
+
+      {!review || pending ? null : (
+        <>
 
       <ul className="checkout-lines">
         {review.lines.map((line) => (
@@ -111,10 +149,12 @@ export function CheckoutPage() {
         </button>
       </div>
 
-      <p className="checkout-pay__hint">
-        Use test card <code>4242 4242 4242 4242</code> in Stripe Test Mode. Forward webhooks with{' '}
-        <code>stripe listen --forward-to http://127.0.0.1:8000/api/webhooks/stripe</code>.
-      </p>
+          <p className="checkout-pay__hint">
+            Use test card <code>4242 4242 4242 4242</code> in Stripe Test Mode. Forward webhooks with{' '}
+            <code>stripe listen --forward-to http://127.0.0.1:8000/api/webhooks/stripe</code>.
+          </p>
+        </>
+      )}
     </section>
   );
 }

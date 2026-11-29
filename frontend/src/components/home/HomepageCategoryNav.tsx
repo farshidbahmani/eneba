@@ -59,16 +59,16 @@ export function HomepageCategoryNav({ items }: HomepageCategoryNavProps) {
 
   return (
     <nav className="home-category-nav" aria-label="Category shortcuts">
-      {canScrollLeft ? (
+ 
         <button
           type="button"
-          className="home-category-nav__arrow home-category-nav__arrow--prev"
+          className={`home-category-nav__arrow home-category-nav__arrow--prev ${canScrollLeft ? '' : 'disabled'}`}
           aria-label="Scroll categories left"
           onClick={() => scrollByStep(-1)}
         >
           <ChevronIcon direction="left" />
         </button>
-      ) : null}
+
       <ul ref={trackRef} className="home-category-nav__track">
         {items.map((item) => (
           <li key={item.id} className="home-category-nav__item">

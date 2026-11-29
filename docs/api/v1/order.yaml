@@ -119,6 +119,26 @@ paths:
           $ref: './_components.yaml#/components/responses/ProblemInvalidUuid'
       tags: [Order]
 
+  /api/v1/checkout/pending-order:
+    get:
+      operationId: order_checkout_pending_get
+      summary: Current pending-payment checkout (if any)
+      description: |
+        Authenticated buyer. Runs reservation expiry for due orders (ADR-0029) before responding.
+        Returns **204** when no `pending_payment` order blocks checkout (ADR-0034).
+      responses:
+        '200':
+          description: Pending checkout summary with continue/cancel actions.
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/PendingCheckoutOrderResponse'
+        '204':
+          description: No pending payment order.
+        '401':
+          $ref: './_components.yaml#/components/responses/ProblemAuthFailed'
+      tags: [Order]
+
   /api/v1/checkout/reviews:
     post:
       operationId: order_checkout_reviews_create
@@ -244,6 +264,39 @@ paths:
           $ref: './_components.yaml#/components/responses/ProblemNotFound'
         '422':
           $ref: './_components.yaml#/components/responses/ProblemInvalidUuid'
+      tags: [Order]
+
+  /api/v1/orders/{orderId}/cancel:
+    post:
+      operationId: order_order_cancel
+      summary: Buyer cancel pending checkout order
+      description: |
+        Releases reserved keys for `pending_payment` / `payment_failed` orders (ADR-0026, ADR-0034).
+        Idempotent when already `cancelled`. Expires open Stripe Checkout Sessions when configured.
+      parameters:
+        - $ref: './_components.yaml#/components/parameters/CsrfHeader'
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            $ref: './_components.yaml#/components/schemas/UuidV4'
+      responses:
+        '200':
+          description: Order cancelled (or already cancelled).
+          content:
+            application/json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/OrderCancelResponse'
+        '401':
+          $ref: './_components.yaml#/components/responses/ProblemAuthFailed'
+        '404':
+          $ref: './_components.yaml#/components/responses/ProblemNotFound'
+        '409':
+          description: Order not cancellable (e.g. fulfilled or paid).
+          content:
+            application/problem+json:
+              schema:
+                $ref: './_components.yaml#/components/schemas/Problem'
       tags: [Order]
 
 tags:

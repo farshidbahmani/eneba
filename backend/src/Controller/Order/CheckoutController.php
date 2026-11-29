@@ -67,7 +67,7 @@ final class CheckoutController extends AbstractController
         } catch (CheckoutReviewException $e) {
             return match ($e->getMessage()) {
                 'consumed' => $this->orderProblems->reviewConsumed($request),
-                'pending_payment' => $this->orderProblems->pendingPaymentOrder($request),
+                'pending_payment' => $this->orderProblems->pendingPaymentOrder($request, $e->pendingOrderId()),
                 'drift' => $this->orderProblems->reviewDrift($request, 'Cart terms changed since review.', $e->conflicts()),
                 default => $this->orderProblems->reviewDrift($request, 'Checkout review is missing or expired.'),
             };

@@ -14,8 +14,6 @@ export function HeaderActions() {
     scopeId: 'header-account-menu',
   });
 
-  const shortEmail = buyer?.email ? buyer.email.split('@')[0] : '';
-
   return (
     <div className="header-actions">
       <Link className="header-actions__icon" to="/wishlist" aria-label="Wishlist">
@@ -42,13 +40,13 @@ export function HeaderActions() {
         <div ref={accountRef} className="header-actions__account">
           <button
             type="button"
-            className="header-actions__auth"
+            className="header-actions__icon header-actions__account-toggle"
+            aria-label={buyer.email ? `Account, ${buyer.email}` : 'Account'}
             aria-expanded={menuOpen}
             aria-haspopup="true"
             onClick={() => toggleAccountMenu()}
           >
             <UserIcon />
-            <span className="header-actions__auth-text">{shortEmail}</span>
           </button>
           {menuOpen ? (
             <div className="header-actions__menu" role="menu">

@@ -56,13 +56,29 @@ final class OrderProblemResponseFactory
         );
     }
 
-    public function pendingPaymentOrder(Request $request): JsonResponse
+    public function pendingPaymentOrder(Request $request, ?string $pendingOrderId = null): JsonResponse
     {
-        return $this->problem(
+        $body = $this->problemBody(
             $request,
             '/problems/order/pending-payment',
             'Pending payment order exists',
             'Complete or cancel your pending order before starting a new checkout.',
+            Response::HTTP_CONFLICT,
+        );
+        if ($pendingOrderId !== null && $pendingOrderId !== '') {
+            $body['pendingOrderId'] = $pendingOrderId;
+        }
+
+        return new JsonResponse($body, Response::HTTP_CONFLICT, ['Content-Type' => 'application/problem+json']);
+    }
+
+    public function orderCancellationNotAllowed(Request $request, string $detail): JsonResponse
+    {
+        return $this->problem(
+            $request,
+            '/problems/order/cancellation-not-allowed',
+            'Order cannot be cancelled',
+            $detail,
             Response::HTTP_CONFLICT,
         );
     }

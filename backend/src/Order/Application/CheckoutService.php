@@ -78,8 +78,13 @@ final class CheckoutService
             throw new CheckoutReviewException('expired');
         }
 
-        if ($this->hasPendingPaymentOrder($buyer)) {
-            throw new CheckoutReviewException('pending_payment');
+        $pendingOrder = $this->findPendingPaymentOrder($buyer);
+        if ($pendingOrder !== null) {
+            throw new CheckoutReviewException(
+                'pending_payment',
+                [],
+                $pendingOrder->getId()->toRfc4122(),
+            );
         }
 
         $stored = $review->getPayload();
@@ -185,13 +190,13 @@ final class CheckoutService
         return $buyer;
     }
 
-    private function hasPendingPaymentOrder(Buyer $buyer): bool
+    private function findPendingPaymentOrder(Buyer $buyer): ?CommerceOrder
     {
         $existing = $this->entityManager->getRepository(CommerceOrder::class)->findOneBy([
             'buyer' => $buyer,
             'status' => 'pending_payment',
         ]);
 
-        return $existing !== null;
+        return $existing instanceof CommerceOrder ? $existing : null;
     }
 }
